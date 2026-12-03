@@ -41,6 +41,12 @@
     </svg>
   </button>
 
+  <!-- Acceso a la sección secreta (js/codigo.js) -->
+  <button class="code-btn" id="codeBtn" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 3a6.5 6.5 0 0 0-6.2 8.4L3 16.7V21h4.3v-2.2h2.2v-2.2h2.2l1-1A6.5 6.5 0 1 0 14.5 3Zm1.8 6.4a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4Z"/></svg>
+    <span>Tengo un código</span>
+  </button>
+
   <main class="hero" id="hero">
     <div class="titles">
       <p class="kicker">Esta noche, Krampus vino por ti</p>
@@ -151,6 +157,48 @@
     </button>
   </dialog>
 
+  <!-- Código secreto: paso 1 código, paso 2 correo -->
+  <dialog class="buy code-dlg" id="codeDlg" aria-labelledby="codeTitle">
+    <button class="close-x" type="button" data-close aria-label="Cerrar">×</button>
+
+    <form class="code-step" id="codeStep1" novalidate>
+      <p class="kicker">Solo para los elegidos</p>
+      <h2 id="codeTitle" class="buy-title">Di la palabra de Krampus</h2>
+      <p class="data-note">Escribe el código que viene con tu Krampus Bag.</p>
+      <label class="field">
+        <span>Código</span>
+        <input type="text" id="codeInput" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required />
+      </label>
+      <p class="form-error" id="codeErr" role="alert" hidden></p>
+      <button class="btn-buy wide" type="submit">Entrar</button>
+    </form>
+
+    <form class="code-step" id="codeStep2" novalidate hidden>
+      <p class="kicker">La puerta se abre</p>
+      <h2 class="buy-title">Deja tu marca</h2>
+      <label class="field">
+        <span>Correo electrónico</span>
+        <input type="email" id="emailInput" name="email" autocomplete="email" maxlength="254" required />
+      </label>
+      <p class="data-note">
+        Guardamos tu correo para registrar que entraste a la sección secreta y contar cuántas personas usan el código.
+        Si marcas la segunda casilla, también para enviarte promociones de Krampus Beer.
+        Lo guardamos en Supabase (base de datos). Puedes pedir que lo borremos cuando quieras.
+        <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.
+      </p>
+      <label class="consent">
+        <input type="checkbox" id="codeConsent" />
+        <span>Soy mayor de 18 años y autorizo el tratamiento de mi correo según la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. <em>(obligatorio)</em></span>
+      </label>
+      <label class="consent">
+        <input type="checkbox" id="promoConsent" />
+        <span>Quiero recibir promociones y novedades de Krampus Beer en mi correo. <em>(opcional)</em></span>
+      </label>
+      <p class="form-error" id="emailErr" role="alert" hidden></p>
+      <button class="btn-buy wide" id="emailBtn" type="submit" disabled>Cruzar la puerta</button>
+    </form>
+  </dialog>
+
   <!-- Verificación de edad (venta de alcohol) -->
   <div class="age-gate" id="ageGate" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
     <div class="age-card">
@@ -173,5 +221,6 @@
 
   <script src="js/sonido.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/codigo.js"></script>
 </body>
 </html>
