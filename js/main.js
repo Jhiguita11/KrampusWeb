@@ -72,13 +72,13 @@ const handAnim = (function hand() {
 
   /* Mechón afilado desde (x,y) en dirección (dx,dy), con curva lateral */
   const furFills = ["#2a1810", "#342016", "#3e271b", "#4a2f21", "#553726"]; // el café oscuro del borde de la foto
-  function lock(x, y, [dx, dy], len, w) {
+  function lock(x, y, [dx, dy], len, w, hl = true) {
     const px = -dy, py = dx, bend = (rnd() - 0.5) * len * 0.9; // mechones curvos, no tiesos
     const tx = x + dx * len + px * bend, ty = y + dy * len + py * bend;
     const mx = x + dx * len * 0.55 + px * bend * 0.6, my = y + dy * len * 0.55 + py * bend * 0.6;
     const fill = furFills[Math.floor(rnd() * furFills.length)];
     let s = `<path fill="${fill}" d="M${P(x - px * w, y - py * w)} Q${P(mx - px * w * 0.5, my - py * w * 0.5)} ${P(tx, ty)} Q${P(mx + px * w * 0.5, my + py * w * 0.5)} ${P(x + px * w, y + py * w)} Z"/>`;
-    if (rnd() < 0.5) s += `<path class="fur-hl" d="M${P(x, y)} Q${P(mx, my)} ${P(x + dx * len * 0.85 + px * bend * 0.8, y + dy * len * 0.85 + py * bend * 0.8)}"/>`;
+    if (hl && rnd() < 0.5) s += `<path class="fur-hl" d="M${P(x, y)} Q${P(mx, my)} ${P(x + dx * len * 0.85 + px * bend * 0.8, y + dy * len * 0.85 + py * bend * 0.8)}"/>`;
     return s;
   }
 
@@ -106,15 +106,25 @@ const handAnim = (function hand() {
     let fur = "";
     // Pelo del antebrazo (el brazo llega desde la izquierda; la muñeca está en x≈1040):
     // mechones largos por los bordes, peinados hacia el codo, más cortos junto a la muñeca
-    for (let X = 0; X < 1000; X += 5 + rnd() * 4) {
+    let furIn = ""; // capa de encima del brazo (semitransparente: da volumen sin tapar la foto)
+    for (let X = 0; X < 1000; X += 2.5 + rnd() * 2) {
       const e = edge(X);
       if (!e) continue;
       const [top, bot] = e;
-      const grow = Math.min(1, (1000 - X) / 170);
-      // borde de arriba: mechones que se levantan y se doblan hacia atrás
-      fur += lock(X, top + 12, norm(-1.2 + (rnd() - 0.5) * 0.6, -1), (22 + rnd() * 40) * grow + 8, 2.5 + rnd() * 2);
-      // borde de abajo: mechones más largos que cuelgan
-      fur += lock(X, bot - 12, norm(-0.5 + (rnd() - 0.5) * 0.5, 1), (34 + rnd() * 60) * grow + 10, 2.5 + rnd() * 2.5);
+      const grow = Math.min(1, (1000 - X) / 200);
+      // borde de arriba: una capa corta pegada al brazo y otra larga que sobresale
+      fur += lock(X, top + 16, norm(-1.3 + (rnd() - 0.5) * 0.6, -1), (32 + rnd() * 45) * grow + 10, 3 + rnd() * 2);
+      fur += lock(X + rnd() * 4, top + 8, norm(-1.1 + (rnd() - 0.5) * 0.7, -1), (75 + rnd() * 90) * grow + 12, 2.5 + rnd() * 2.5);
+      fur += lock(X + rnd() * 4, top + 24, norm(-1.4 + (rnd() - 0.5) * 0.5, -0.8), (48 + rnd() * 65) * grow + 10, 3 + rnd() * 2, false);
+      // borde de abajo: mechones largos que cuelgan, también en dos capas
+      fur += lock(X, bot - 16, norm(-0.6 + (rnd() - 0.5) * 0.5, 1), (48 + rnd() * 60) * grow + 12, 3 + rnd() * 2.5);
+      fur += lock(X + rnd() * 4, bot - 8, norm(-0.45 + (rnd() - 0.5) * 0.6, 1), (95 + rnd() * 135) * grow + 14, 2.5 + rnd() * 3);
+      fur += lock(X + rnd() * 4, bot - 26, norm(-0.8 + (rnd() - 0.5) * 0.5, 0.9), (65 + rnd() * 90) * grow + 12, 3 + rnd() * 2.5, false);
+      // encima del brazo: mechones largos peinados hacia el codo
+      for (let k = 0; k < 5; k++) {
+        const y = top + 20 + rnd() * Math.max(1, bot - top - 40);
+        furIn += lock(X + rnd() * 6, y, norm(-1, (rnd() - 0.5) * 0.5), (70 + rnd() * 85) * grow + 12, 2.5 + rnd() * 2.5, k < 1);
+      }
     }
     // Pelos sueltos pasado el grillete, cada vez más escasos hacia el puño
     for (let X = 1090; X < 1270; X += 5 + rnd() * 7) {
@@ -153,7 +163,7 @@ const handAnim = (function hand() {
       `<linearGradient id="manoSombraHierro" x1="0" y1="0" x2="0" y2="1">` +
       `<stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>` +
       `<stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs>` +
-      `<g class="fur">${fur}</g>` + chain(1038, F(bot + 4), 7) + shackle + ring;
+      `<g class="fur-in">${furIn}</g><g class="fur">${fur}</g>` + chain(1038, F(bot + 4), 7) + shackle + ring;
   }
 
   /* Efecto de humo: e = 0 (nítida) … 1 (deshecha en humo) */
