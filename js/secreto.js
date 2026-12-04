@@ -3,32 +3,7 @@
    Se entra con el código (js/codigo.js), que deja una marca en este navegador.
    ========================================================= */
 
-/* ⚠ BORRADOR: frases del oráculo, escritas a mano (sin IA). El cliente debe aprobarlas.
-   Agrega, quita o cambia libremente: una frase por línea. */
-const FRASES = [
-  "Pórtate mal para recibir más regalos.",
-  "Los niños buenos reciben calcetines. Tú no eres un niño bueno.",
-  "Este año la lista negra es la lista VIP.",
-  "San Nicolás reparte dulces. Yo reparto consecuencias.",
-  "Si oyes cadenas esta noche, ya es tarde para arrepentirte.",
-  "Una mala decisión al año es tradición. Dos, es estilo.",
-  "No le temas a la oscuridad: ahí es donde sirvo la cerveza.",
-  "Tu nombre ya está en mi lista. Con letra roja.",
-  "Brinda por tus pecados. Son mejor compañía que tus virtudes.",
-  "Good beer. Bad decisions. Elige con cuidado cuál de las dos.",
-  "El que comparte su cerveza se salva… por esta noche.",
-  "Deja una vela encendida el 5 de diciembre. Te traigo algo.",
-  "Los arrepentimientos son para enero.",
-  "Mis cuernos no son de adorno.",
-  "Esta Navidad, sé el regalo que nadie pidió.",
-  "Te estoy mirando. Y me gusta lo que veo.",
-  "El carbón está pasado de moda. Te dejo cerveza negra.",
-  "Hasta el diablo descansa. Krampus no.",
-  "Lo que pasa en la guarida, se queda en la guarida.",
-  "Portarse bien es aburrido. Portarse mal tiene historias.",
-  "No me escribas cartas. Ya sé lo que hiciste.",
-  "Las cadenas suenan más fuerte cuando mientes.",
-];
+const FRASES = window.KRAMPUS_FRASES; // js/frases.js
 
 const $ = (s) => document.querySelector(s);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -75,6 +50,51 @@ $("#spotifyBtn").addEventListener("click", () => {
   f.style.borderRadius = "12px";
   $("#spotify").replaceChildren(f);
 });
+
+/* ---------- Ranking del modo Infinito ---------- */
+(async function ranking() {
+  if (!pasa || !window.krampusApi) return;
+  const { rpc, token } = window.krampusApi;
+  const list = $("#rankList"), me = $("#rankMe");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+  const fmt = (n) => new Intl.NumberFormat("es-CO").format(n) + " m";
+
+  async function load() {
+    try {
+      const [r, mine] = await Promise.all([
+        rpc("ver_ranking"),
+        token() ? rpc("mi_ranking", { p_token: token() }).catch(() => null) : Promise.resolve(null),
+      ]);
+      const mio = mine && mine.ok && mine.publicado ? mine.apodo : null;
+      list.innerHTML = r.top.length
+        ? r.top.map((p, i) => `<li class="${mio && p.apodo.toLowerCase() === mio.toLowerCase() ? "is-me" : ""}">
+            <span class="rank-pos">${i + 1}</span><span class="rank-name">${esc(p.apodo)}</span><span class="rank-m">${fmt(p.metros)}</span></li>`).join("")
+        : `<li class="rank-empty">Nadie ha publicado su marca todavía. ¡Sé el primero!</li>`;
+
+      if (!token()) {
+        me.innerHTML = `Para competir, vuelve a <a href="index.html#codigo">ingresar tu código</a> en este navegador.`;
+      } else if (mine && mine.ok && mine.publicado && mine.metros != null) {
+        me.innerHTML = `Tu marca: <strong>${fmt(mine.metros)}</strong> · puesto <strong>${mine.puesto}</strong> de ${r.total} como <strong>${esc(mine.apodo)}</strong>.
+          <button type="button" class="link-btn" id="rankLeave">Retirarme del ranking</button>`;
+      } else if (mine && mine.ok && mine.publicado) {
+        me.innerHTML = `Ya estás inscrito como <strong>${esc(mine.apodo)}</strong>. Juega el modo Infinito para dejar tu marca.
+          <button type="button" class="link-btn" id="rankLeave">Retirarme del ranking</button>`;
+      } else {
+        me.textContent = "Juega el modo Infinito y, al terminar, publica tu marca con un apodo.";
+      }
+      const leave = $("#rankLeave");
+      if (leave) leave.addEventListener("click", async () => {
+        if (!confirm("¿Quitar tu apodo y tu marca del ranking? Se borran de la base de datos.")) return;
+        try { await rpc("configurar_ranking", { p_token: token(), p_apodo: null, p_publicar: false }); } catch {}
+        load();
+      });
+    } catch {
+      list.innerHTML = `<li class="rank-empty">El ranking no está disponible ahora mismo.</li>`;
+      me.textContent = "";
+    }
+  }
+  load();
+})();
 
 /* ---------- Nieve / ceniza ---------- */
 (function snow() {

@@ -2,15 +2,12 @@
    KRAMPUS · Código secreto
    Paso 1: el código se comprueba en Supabase (nunca está escrito en la página).
    Paso 2: correo + consentimientos → se registra la entrada y se abre secreto.html.
-   La clave de abajo es la "publishable" de Supabase: es pública a propósito; solo
-   permite llamar a las funciones verificar_codigo y canjear_codigo (las tablas están
-   en un esquema privado que la API no expone).
+   Necesita js/api.js.
    ========================================================= */
 (function codigo() {
-  const SUPABASE_URL = "https://gapdmqwekvfuuiiswzrb.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_xUQxmzAEWrBSOE7GBAMYKw_wR7ph13F";
   const PASS_KEY = "krampus_secreto";
   const SECRET_URL = "secreto.html";
+  const { rpc, setToken } = window.krampusApi;
 
   const $ = (s) => document.querySelector(s);
   const dlg = $("#codeDlg");
@@ -28,16 +25,6 @@
     red: "No pudimos conectar. Revisa tu internet e inténtalo de nuevo.",
   };
 
-  async function rpc(fn, args) {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify(args),
-    });
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
-  }
-
   function showErr(el, key) {
     el.textContent = MSG[key] || MSG.red;
     el.hidden = false;
@@ -50,9 +37,9 @@
     form.setAttribute("aria-busy", String(on));
   }
 
-  function open() {
-    // ya entró antes en este navegador: directo a la sección
-    if (localStorage.getItem(PASS_KEY) === "1") { location.href = SECRET_URL; return; }
+  // force: abrir aunque ya haya entrado (p. ej. para volver a vincular el correo desde index.html#codigo)
+  function open(force) {
+    if (!force && localStorage.getItem(PASS_KEY) === "1") { location.href = SECRET_URL; return; }
     codigoOk = "";
     step1.hidden = false;
     step2.hidden = true;
@@ -64,7 +51,12 @@
     dlg.showModal();
     codeInput.focus();
   }
-  $("#codeBtn").addEventListener("click", open);
+  $("#codeBtn").addEventListener("click", () => open(false));
+  // index.html#codigo abre la puerta directamente (cuando la edad ya está confirmada)
+  if (location.hash === "#codigo" && localStorage.getItem("krampus_mayor_edad") === "1") {
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => open(true), 300);
+  }
 
   step1.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -108,6 +100,7 @@
         p_promos: promo.checked,
       });
       if (r.ok) {
+        if (r.token) setToken(r.token);
         localStorage.setItem(PASS_KEY, "1");
         location.href = SECRET_URL;
         return;

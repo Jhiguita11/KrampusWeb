@@ -41,7 +41,8 @@
     <h2>2. Qué datos recogemos</h2>
     <p><strong>Este sitio no crea cuentas y no usa cookies de seguimiento ni analítica.</strong></p>
     <p><strong>En tu navegador</strong> (almacenamiento local, no sale de tu dispositivo) guardamos que confirmaste ser mayor de edad, si preferiste el sonido activado o silenciado
-      y, si ya usaste el código, que puedes entrar a la sección secreta, además de tus récords del juego “¡Corre! Krampus” (que puedes borrar desde el botón Privacidad del juego). Los sonidos se generan en tu propio navegador. Puedes borrar todo esto limpiando los datos del sitio en tu navegador.</p>
+      y, si ya usaste el código, que puedes entrar a la sección secreta junto con una llave aleatoria que identifica a este navegador ante el ranking (no contiene tu correo),
+      además de tus récords del juego “¡Corre! Krampus” (que puedes borrar desde el botón Privacidad del juego). Los sonidos se generan en tu propio navegador. Puedes borrar todo esto limpiando los datos del sitio en tu navegador.</p>
     <p><strong>Sección secreta (código de la Krampus Bag).</strong> Cuando escribes el código y entras, guardamos:</p>
     <ul>
       <li>Tu correo electrónico.</li>
@@ -50,6 +51,14 @@
       <li>Para evitar que alguien adivine el código a la fuerza, registramos cada intento con una huella cifrada (hash) de tu dirección IP, no la IP en sí.
         Esos registros se borran automáticamente a las 24 horas.</li>
     </ul>
+    <p><strong>Ranking del juego (opcional).</strong> Solo si en el modo Infinito marcas la casilla para publicar tu marca, guardamos, ligados a tu correo:</p>
+    <ul>
+      <li>El apodo que elijas y la fecha en que aceptaste publicarlo.</li>
+      <li>Tu mejor marca en metros y cuándo la lograste.</li>
+      <li>La hora de inicio de cada partida, para comprobar que la marca es posible en ese tiempo. Se borra al día siguiente.</li>
+    </ul>
+    <p>En el ranking de la guarida, que ven las personas que tienen el código, <strong>solo aparecen el apodo y los metros, nunca el correo</strong>.
+      Puedes retirarte con el botón “Retirarme del ranking” de la guarida: se borran tu apodo y tu marca.</p>
     <p>Cuando decides comprar y nos escribes por WhatsApp, recibimos los datos que tú nos envías:</p>
     <ul>
       <li>Nombre y número de teléfono (los que muestra tu cuenta de WhatsApp).</li>
@@ -66,6 +75,7 @@
       <li>Con tu correo de la sección secreta: darte acceso y contar cuántas personas usan el código.</li>
       <li>Solo si marcaste la casilla de promociones (es opcional y aparte): enviarte promociones y novedades de Krampus Beer por correo.
         Puedes retirar esa autorización cuando quieras sin perder el acceso.</li>
+      <li>Solo si aceptaste publicar tu marca (casilla aparte en el juego): mostrar tu apodo y tus metros en el ranking.</li>
     </ul>
     <p>No vendemos tus datos ni los usamos para publicidad sin tu autorización.</p>
 
@@ -73,7 +83,8 @@
     <p><span class="pending">Pendiente de definir.</span> Sugerencia: los datos de envío se conservan hasta completar la entrega
       y atender posibles reclamos; los comprobantes y registros de venta, el tiempo que exijan las normas contables y tributarias;
       el correo de la sección secreta, hasta que pidas borrarlo o hasta 2 años después de tu última entrada.
-      Los intentos de código se borran a las 24 horas.</p>
+      Los intentos de código se borran a las 24 horas. Las horas de inicio de partida, al día siguiente.
+      El apodo y la marca del ranking, hasta que te retires del ranking o pidas borrar tus datos.</p>
 
     <h2>5. Tus derechos</h2>
     <p>De acuerdo con la Ley 1581 de 2012 y el Decreto 1377 de 2013, puedes:</p>
@@ -94,7 +105,7 @@
     <ul>
       <li><strong>WhatsApp (Meta Platforms)</strong>: canal para enviar el comprobante y coordinar la entrega.
         <a href="https://www.whatsapp.com/legal/privacy-policy" target="_blank" rel="noopener">Política de privacidad</a>.</li>
-      <li><strong>Supabase</strong>: base de datos donde se guardan el correo y los consentimientos de la sección secreta y los intentos de código.
+      <li><strong>Supabase</strong>: base de datos donde se guardan el correo y los consentimientos de la sección secreta, los intentos de código y, si aceptas, tu apodo y tu marca del ranking.
         Los servidores están en São Paulo (Brasil), por lo que hay una transferencia internacional de datos.
         <a href="https://supabase.com/privacy" target="_blank" rel="noopener">Política de privacidad</a>.</li>
       <li><strong>Spotify</strong>: reproduce la playlist de la sección secreta. Solo se carga si tocas “Cargar la playlist”; entonces recibe tu IP y puede usar sus propias cookies.
