@@ -1,5 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0908"><title>¡Corre! Krampus — La noche más larga</title><meta name="robots" content="noindex, nofollow"><script>/* parte de la sección secreta: sin código, de vuelta a la puerta */try{if(localStorage.getItem('krampus_secreto')!=='1'||localStorage.getItem('krampus_mayor_edad')!=='1')location.replace('../secreto.html')}catch(e){}</script><link rel="stylesheet" href="assets/style.73ed29a0ce6766f6.css"><link rel="stylesheet" href="assets/art-direction.113c3d3ad457fa18.css"><style>
-.overlay.results-mode{overflow-y:auto;align-items:safe center}
+.overlay{overflow-y:auto}.overlay.results-mode{align-items:safe center}
+#modes,#characterPicker,#practice,#escape{display:none!important}
 .oracle-line{margin:12px 0 0;font-family:var(--f-black);font-size:clamp(17px,1.9vw,24px);line-height:1.25;color:var(--bone);text-shadow:0 0 18px #d4282a88}
 .oracle-line small{display:block;margin-top:4px;font-family:var(--f-caps);font-size:12px;letter-spacing:.14em;color:var(--blood-hi);text-shadow:none}
 .share-btn{display:block;width:100%;margin-top:10px;padding:11px 18px;border:1px solid #cdbd9c66;border-radius:7px;background:var(--ink-2);color:var(--bone);font:600 14px var(--f-body);letter-spacing:.04em;cursor:pointer}
@@ -14,11 +15,256 @@
 .rank-box button:disabled{opacity:.45;cursor:not-allowed}
 .rank-box .err{color:#ff8a7a}
 @media (max-width:700px){.oracle-line{font-size:16px}.rank-box{font-size:12px;padding:9px 10px}.share-btn{font-size:12px;padding:9px}}
-</style></head><body>
+/* ---------- Portada / menú de entrada ---------- */
+body.home-open{overflow:hidden}
+#menuInfo{display:none!important}
+.overlay:not(.results-mode) .end-actions{display:none}
+.end-actions{display:flex;gap:10px;max-width:520px}.end-actions .share-btn{flex:1;margin-top:10px}.end-actions .share-btn[hidden]{display:none}
+.home{position:fixed;inset:0;z-index:60;display:flex;align-items:stretch;background:#1a0c0a;color:var(--bone);overflow:hidden;transition:opacity .45s ease,visibility 0s linear 0s}
+.home[hidden]{display:none}
+.home.is-out{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s ease,visibility 0s linear .45s}
+.home-bg{position:absolute;inset:0;background:#1a0c0a url(img/menu-fondo.webp) 72% 50%/cover no-repeat;transform-origin:68% 55%;animation:homeZoom 32s ease-in-out infinite alternate}
+.home-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1a0c0a 0%,#1a0c0af2 27%,#1a0c0ab0 37%,#1a0c0a40 47%,transparent 56%),linear-gradient(0deg,#1a0c0a99,transparent 22%)}
+.home.is-out .home-bg{transform:scale(1.08);transition:transform .5s ease}
+.home-snow{position:absolute;inset:-20% 0 0;pointer-events:none;opacity:.75;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 120px,#fff7 50%,transparent 51%),radial-gradient(2.5px 2.5px at 160px 60px,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 230px 190px,#fff8 50%,transparent 51%),radial-gradient(2px 2px at 60px 220px,#fff5 50%,transparent 51%);
+  background-size:260px 260px;animation:homeSnow 14s linear infinite}
+.home-snow.two{background-size:380px 380px;opacity:.45;animation-duration:22s;filter:blur(.6px)}
+@keyframes homeSnow{to{background-position:60px 260px,60px 260px,60px 260px,60px 260px,60px 260px}}
+.home-snow.two{animation-name:homeSnow2}@keyframes homeSnow2{to{background-position:-90px 380px,-90px 380px,-90px 380px,-90px 380px,-90px 380px}}
+@keyframes homeZoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+
+.home-tools{position:absolute;top:clamp(14px,3vh,30px);right:clamp(14px,2.4vw,34px);z-index:3;display:flex;gap:12px}
+.h-icon{display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #efe2c4cc;border-radius:50%;background:#1a0c0a55;color:var(--bone);cursor:pointer;backdrop-filter:blur(3px);transition:transform .2s,background .2s,border-color .2s;text-decoration:none}
+.h-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.h-icon:hover{transform:scale(1.08);background:#a3191b88;border-color:var(--bone)}
+.h-icon:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+#homeSound .mute{display:none}#homeSound[aria-pressed=false] .mute{display:inline}#homeSound[aria-pressed=false] .waves{display:none}
+
+.home-panel{position:relative;z-index:2;width:min(600px,44vw);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:clamp(18px,4vh,46px) clamp(20px,3.4vw,56px);text-align:center;overflow-y:auto}
+.home-panel>*{animation:homeIn .8s cubic-bezier(.2,.8,.2,1) both}
+.home-panel>:nth-child(2){animation-delay:.08s}.home-panel>:nth-child(3){animation-delay:.16s}.home-panel>:nth-child(4){animation-delay:.26s}
+.home-panel>:nth-child(5){animation-delay:.34s}.home-panel>:nth-child(6){animation-delay:.42s}.home-panel>:nth-child(n+7){animation-delay:.5s}
+@keyframes homeIn{from{opacity:0;transform:translateY(16px)}}
+.home-eyebrow{margin:0 0 clamp(8px,2vh,22px);font-family:var(--f-caps);font-size:clamp(13px,1.9vh,17px);letter-spacing:.32em;color:var(--bone-dim)}
+.home-title{margin:0;text-transform:uppercase;font-family:var(--f-black);font-weight:700;line-height:.9;color:var(--bone);font-size:clamp(52px,10.5vh,96px);text-shadow:0 4px 0 #0008,0 0 28px #0009}
+.home-title span{display:block;margin-bottom:.12em;font-size:.42em;letter-spacing:.06em;color:var(--blood-hi);text-shadow:0 0 18px #d4282a66}
+.home-tag{margin:clamp(8px,1.8vh,18px) 0 0;font-family:var(--f-body);font-size:clamp(17px,2.7vh,24px);color:var(--bone)}
+
+.home-play{position:relative;width:clamp(96px,18vh,152px);aspect-ratio:1;margin:clamp(14px,3.4vh,34px) 0 clamp(16px,3.6vh,36px);padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  animation:homeIn .8s .26s cubic-bezier(.2,.8,.2,1) both,playBreathe 2.6s 1.1s ease-in-out infinite}
+.home-play img{position:relative;z-index:2;display:block;width:100%;height:100%;filter:drop-shadow(0 10px 16px #000a);transition:transform .25s cubic-bezier(.3,1.6,.5,1),filter .25s}
+.home-play::before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,#d4282a88 0%,#d4282a33 42%,transparent 68%);animation:playGlow 2.6s 1.1s ease-in-out infinite}
+.home-play::after{content:"";position:absolute;inset:2%;border-radius:50%;border:2px solid #e8b75acc;opacity:0;animation:playRing 2.6s 1.1s ease-out infinite}
+.home-play .shine{position:absolute;z-index:3;inset:5%;border-radius:50%;overflow:hidden;pointer-events:none}
+.home-play .shine::before{content:"";position:absolute;top:-30%;left:-80%;width:45%;height:160%;background:linear-gradient(90deg,transparent,#fff4 45%,#fff7 50%,#fff4 55%,transparent);transform:rotate(22deg);animation:playShine 4.2s 1.6s ease-in-out infinite}
+.home-play:hover img{transform:scale(1.07) rotate(-2deg);filter:drop-shadow(0 12px 22px #000c) brightness(1.12)}
+.home-play:hover::before{background:radial-gradient(circle,#ff3b2fbb 0%,#d4282a44 45%,transparent 70%)}
+.home-play:active img{transform:scale(.93);transition-duration:.08s}
+.home-play:focus-visible{outline:3px solid var(--ember);outline-offset:6px}
+.home-play.go img{animation:playGo .45s ease-in forwards}
+@keyframes playBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes playGlow{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes playRing{0%{opacity:.9;transform:scale(1)}70%,100%{opacity:0;transform:scale(1.45)}}
+@keyframes playShine{0%{left:-80%}45%,100%{left:140%}}
+@keyframes playGo{40%{transform:scale(.9)}100%{transform:scale(1.35);opacity:0}}
+
+.home-record,.home-top{width:min(100%,470px)}
+.home-record{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:0 6px}
+.home-record span,.home-top>p{font-family:var(--f-caps);font-size:clamp(13px,1.9vh,17px);letter-spacing:.24em;color:var(--bone-dim)}
+.home-record strong{font-family:var(--f-body);font-weight:600;font-size:clamp(26px,4.4vh,38px);color:var(--bone);font-variant-numeric:lining-nums}
+.home-rank{margin:2px 0 0;font-size:14px;color:var(--bone-dim)}.home-rank b{color:var(--ember)}
+.home-rank[hidden],.home-top[hidden]{display:none}
+.home-top{margin-top:clamp(10px,2.6vh,28px);text-align:left}
+.home-top>p{margin:0 0 clamp(4px,1vh,10px) 6px}
+.home-top ol{margin:0;padding:0;list-style:none;counter-reset:p}
+.home-top li{position:relative;display:flex;align-items:center;gap:16px;padding:clamp(3px,.8vh,8px) 6px;counter-increment:p;font-family:var(--f-body);font-size:clamp(16px,2.6vh,22px)}
+.home-top li::before{content:counter(p);flex:none;display:grid;place-items:center;width:1.45em;height:1.45em;font:600 .8em var(--f-body);color:var(--bone)}
+.home-top li:nth-child(-n+3)::before{position:relative;z-index:1;border-radius:50%;color:#3a2108;box-shadow:inset 0 0 0 2px #fff5,0 2px 4px #0008}
+.home-top li:nth-child(-n+3)::after{content:"";position:absolute;left:calc(6px + .33em);top:calc(50% + .3em);width:.8em;height:.65em;background:linear-gradient(90deg,#a3191b 50%,#7a1012 50%);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.home-top li:nth-child(1)::before{background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a925 55%,#a06c10)}
+.home-top li:nth-child(2)::before{background:radial-gradient(circle at 35% 30%,#ffffff,#c4c8cc 55%,#80868c)}
+.home-top li:nth-child(3)::before{background:radial-gradient(circle at 35% 30%,#ffd0a0,#cd7f32 55%,#7c4515)}
+.home-top li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-top li b{font-weight:400;font-variant-numeric:lining-nums}
+.home-prize{margin:clamp(12px,3vh,32px) 0 0;font-family:var(--f-body);font-style:italic;font-size:clamp(16px,2.4vh,21px);color:var(--bone)}
+.home-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;margin-top:clamp(8px,1.8vh,16px);font-size:13px;color:#cdbd9c99}
+.home-links button{padding:4px 2px;border:0;background:none;color:var(--bone-dim);font:13px var(--f-caps);letter-spacing:.12em;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#cdbd9c55;cursor:pointer}
+.home-links button:hover{color:var(--bone)}
+.home-links span{font-size:12px;font-style:italic}
+
+/* pantallas bajas (celular acostado, portátiles pequeños) */
+@media (max-height:720px){.home-top li:nth-child(n+5){display:none}}
+@media (max-height:560px) and (min-width:701px){.home-tag,.home-prize{display:none}.home-top li:nth-child(n+4){display:none}.home-eyebrow{display:none}.h-icon{width:42px;height:42px}.h-icon svg{width:21px;height:21px}}
+@media (max-height:420px) and (min-width:701px){.home-top{display:none!important}}
+
+/* celular vertical: la ilustración arriba y el panel debajo */
+@media (max-width:700px){
+  .home{flex-direction:column;overflow-y:auto}
+  .home-bg{position:absolute;inset:0 0 auto;height:min(46vh,380px);background-image:url(img/menu-fondo-960.webp);background-position:93% 60%;animation:none}
+  .home-bg::after{background:linear-gradient(0deg,#1a0c0a 0%,#1a0c0acc 18%,transparent 50%),linear-gradient(180deg,#1a0c0a99,transparent 25%)}
+  .home-panel{width:100%;flex:1 0 auto;justify-content:flex-start;padding:max(calc(min(46vh,380px) - 150px),70px) 20px 22px;overflow:visible}
+  .home-eyebrow{font-size:11px;letter-spacing:.26em;margin-bottom:6px}
+  .home-title{font-size:58px}
+  .home-tag{font-size:17px;text-shadow:0 2px 8px #000}
+  .home-play{width:112px;margin:18px 0 8px}
+  .h-icon{width:44px;height:44px}.h-icon svg{width:22px;height:22px}
+  .home-top li{font-size:17px}
+  .home-top li:nth-child(n+5){display:flex}
+}
+@media (prefers-reduced-motion:reduce){
+  .home-bg,.home-snow,.home-play,.home-play::before,.home-play::after,.home-play .shine::before{animation:none!important}
+  .home-panel>*{animation-duration:.01s}
+  .home-play::before{opacity:.7}
+  .home.is-out .home-bg{transform:none}
+}
+
+/* ---------- Juego a pantalla completa, como el menú ---------- */
+html,body{height:100%;overflow:hidden}
+main{max-width:none!important;margin:0!important;padding:0!important;height:100dvh}
+main>footer,main>.credit,main>header{display:none!important}
+.arena{position:fixed!important;inset:0;width:100%;height:100dvh!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.arena:after{display:none!important}
+#pauseFab{position:absolute;z-index:5;top:124px;right:28px;display:grid;place-items:center;width:52px;height:52px;padding:0;border:2px solid #efe2c4cc;border-radius:50%;background:#1a0c0a77;color:var(--bone);cursor:pointer;backdrop-filter:blur(3px);touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .2s,background .2s}
+#pauseFab svg{width:22px;height:22px;fill:currentColor}
+#pauseFab:hover{transform:scale(1.08);background:#a3191b88;border-color:var(--bone)}
+#pauseFab:active{transform:scale(.94)}
+#pauseFab:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+.arena:has(.overlay:not(.hidden)) #pauseFab,.arena:has(.countdown:not([hidden])) #pauseFab{display:none}
+@media (max-width:700px){#pauseFab{top:100px;right:12px;width:44px;height:44px}#pauseFab svg{width:18px;height:18px}}
+.journey{display:none!important}
+#pauseMenu{display:block;margin-top:10px;padding:9px 16px;border:1px solid #cdbd9c66;border-radius:7px;background:var(--ink-2);color:var(--bone);font:600 14px var(--f-body);cursor:pointer}
+#pauseMenu:hover{background:#321310;border-color:var(--blood-hi)}
+.overlay.results-mode #pauseMenu{display:none}
+/* ---------- Pantalla de fin: dos tarjetas sobre la escena ---------- */
+body:has(#overlay.results-mode){overflow:hidden}
+#overlay.results-mode{position:fixed;inset:0;z-index:50;display:flex;flex-wrap:wrap;align-items:safe center;align-content:safe center;justify-content:center;gap:clamp(16px,2.4vw,32px);padding:clamp(14px,3vh,30px) 16px;overflow-y:auto;background:radial-gradient(ellipse 75% 85% at 50% 50%,#0b090822,#0b090899);animation:endIn .45s ease both}
+@keyframes endIn{from{opacity:0}}
+#overlay.results-mode.hidden{display:none}
+#overlay:not(.results-mode) .end-rank{display:none}
+/* dos pasos: primero el ranking, luego los resultados */
+#overlay.results-mode[data-step=rank] .intro{display:none}
+#overlay.results-mode:not([data-step=rank]) .end-rank{display:none}
+#overlay.results-mode[data-step=rank] .end-rank{width:min(440px,100%)}
+#overlay.results-mode[data-step=rank]{align-items:safe center!important;align-content:safe center!important}
+#overlay.results-mode[data-step=rank][data-rank=loading]::after{content:"Consultando el ranking…";align-self:center;padding:14px 22px;border:1px solid #cdbd9c4d;border-radius:10px;background:#110c0bee;font:italic 17px var(--f-body);color:var(--bone-dim)}
+.er-continue{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:clamp(12px,2.2vh,20px);padding:clamp(11px,1.9vh,15px) 18px;border:1px solid #e0a95acc;border-radius:11px;background:linear-gradient(180deg,#c42326,#8a1416);box-shadow:0 5px 0 #2a0707,0 10px 28px #a3191b55,inset 0 1px 0 #ffffff30;color:var(--bone);font:400 clamp(18px,2.8vh,23px) var(--f-caps);letter-spacing:.16em;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+.er-continue::after{content:"➜";font-size:.85em;transition:transform .2s}
+.er-continue:hover{background:linear-gradient(180deg,#d82a2d,#9c181a);box-shadow:0 6px 0 #2a0707,0 0 32px #d4282a77,inset 0 1px 0 #ffffff40}
+.er-continue:hover::after{transform:translateX(4px)}
+.er-continue:active{transform:translateY(4px);box-shadow:0 1px 0 #2a0707}
+.er-continue:focus-visible{outline:3px solid var(--ember);outline-offset:4px}
+.r-card,#overlay.results-mode .intro{background:linear-gradient(180deg,#1d1513f4,#110c0bf4);border:1px solid #cdbd9c4d;border-radius:14px;box-shadow:0 24px 70px #000b,inset 0 1px 0 #efe2c414}
+#overlay.results-mode .intro{order:2;width:min(660px,100%);max-width:none;margin:0;padding:clamp(14px,2.4vh,24px) clamp(18px,3vw,36px) clamp(12px,2vh,20px);text-align:center;animation:cardUp .55s .05s cubic-bezier(.2,.8,.2,1) both}
+.end-rank{order:1;width:min(400px,100%);padding:clamp(16px,2.6vh,26px) clamp(14px,1.8vw,22px) clamp(12px,2vh,20px);text-align:center;animation:cardUp .55s .15s cubic-bezier(.2,.8,.2,1) both}
+.end-rank[hidden]{display:none}
+@keyframes cardUp{from{opacity:0;transform:translateY(18px)}}
+/* tarjeta de resultados */
+#overlay.results-mode .eyebrow{margin:0 0 4px;font-size:clamp(11px,1.6vh,14px);letter-spacing:.2em;color:var(--bone-dim)}
+#overlay.results-mode .eyebrow:before{color:var(--blood-hi);font-size:1.3em;vertical-align:-2px}
+#overlay.results-mode h1{font-size:clamp(44px,8vh,76px);line-height:1;margin:0}
+#overlay.results-mode #message{margin:6px 0 clamp(8px,1.4vh,14px);font:clamp(15px,2.2vh,18px) var(--f-body);color:var(--bone)}
+#overlay.results-mode .results{margin:0}
+#overlay.results-mode .result-stats{padding:clamp(6px,1.2vh,12px) 0;gap:10px;border-color:#cdbd9c3a}
+#overlay.results-mode .result-stats strong{font-size:clamp(24px,4vh,34px);line-height:1.1}
+#overlay.results-mode .result-stats small{font-size:clamp(11px,1.6vh,13px);letter-spacing:.12em}
+#overlay.results-mode .medals{justify-content:center;gap:10px;margin-top:clamp(8px,1.4vh,14px)}
+#overlay.results-mode .medals span{padding:6px 12px;font-size:13.5px;border-radius:6px;border-color:#cdbd9c66;background:#0b090899;color:var(--bone)}
+#overlay.results-mode .medals .earned{background:linear-gradient(180deg,#7d1517,#4d0c0d);border-color:var(--blood-hi);color:var(--bone);box-shadow:0 0 14px #d4282a33}
+#overlay.results-mode #resultNote{margin:clamp(6px,1.2vh,12px) 0 2px;font:clamp(15px,2.1vh,17px) var(--f-body);color:var(--bone)}
+#overlay.results-mode .oracle-line{margin:4px 0 0;font:italic 600 clamp(16px,2.5vh,21px) var(--f-body);color:var(--bone);text-shadow:none}
+#overlay.results-mode .oracle-line small{margin-top:2px;font-size:12px;letter-spacing:.12em}
+#overlay.results-mode .oracle-line small::after{content:" —"}
+#overlay.results-mode .rank-box{margin:clamp(8px,1.6vh,16px) 0 0;padding:clamp(10px,1.8vh,16px) clamp(14px,2.6vw,28px);border:1px solid #cdbd9c40;border-radius:10px;background:#0b090899;text-align:center;font-size:14px;color:var(--bone-dim)}
+#overlay.results-mode .rank-box>strong:first-child{display:block;font:600 clamp(15px,2.2vh,18px) var(--f-body);color:var(--bone);margin-bottom:2px}
+#overlay.results-mode .rank-box form{gap:clamp(6px,1.2vh,10px);margin-top:8px}
+#overlay.results-mode .rank-box input[type=text]{padding:10px 14px;border-radius:7px;border-color:#cdbd9c66;background:#0b0908cc;font-weight:400}
+#overlay.results-mode .rank-box label.ok{justify-content:center;text-align:left;font-size:13px;color:var(--bone-dim)}
+#overlay.results-mode .rank-box button{justify-self:center;min-width:min(210px,100%);padding:9px 22px;border:1px solid #efe2c4aa;border-radius:7px;background:transparent;color:var(--bone);font:600 15px var(--f-body);transition:background .2s,border-color .2s}
+#overlay.results-mode .rank-box button:not(:disabled):hover{background:#a3191b55;border-color:var(--bone)}
+#overlay.results-mode .play{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;margin-top:clamp(10px,2vh,18px);padding:clamp(12px,2vh,17px) 20px;border:1px solid #e0a95acc;border-radius:12px;background:linear-gradient(180deg,#c42326,#8a1416);box-shadow:0 6px 0 #2a0707,0 10px 30px #a3191b55,inset 0 1px 0 #ffffff30;font:400 clamp(19px,3vh,26px) var(--f-caps);letter-spacing:.14em;color:var(--bone);transition:transform .15s,box-shadow .2s,background .2s}
+#overlay.results-mode .play:hover{background:linear-gradient(180deg,#d82a2d,#9c181a);transform:translateY(-1px);box-shadow:0 7px 0 #2a0707,0 0 34px #d4282a77,inset 0 1px 0 #ffffff40}
+#overlay.results-mode .play:active{transform:translateY(4px);box-shadow:0 2px 0 #2a0707,0 6px 20px #a3191b55}
+#overlay.results-mode .play::before,#overlay.results-mode .share-btn::before{content:"";flex:none;width:1.15em;height:1.15em;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#overlay.results-mode .play::before{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.4-5.7'/%3E%3Cpath d='M4 3.5v4.5h4.5'/%3E%3C/svg%3E")}
+#share{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='18' cy='5' r='2.8'/%3E%3Ccircle cx='6' cy='12' r='2.8'/%3E%3Ccircle cx='18' cy='19' r='2.8'/%3E%3Cpath d='M8.5 10.7l7-4.2M8.5 13.3l7 4.2'/%3E%3C/svg%3E")}
+#toMenu{--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3.5 11L12 4l8.5 7'/%3E%3Cpath d='M6 9.5V20h4.5v-5.5h3V20H18V9.5'/%3E%3C/svg%3E")}
+#overlay.results-mode .end-actions{max-width:none;gap:12px}
+#overlay.results-mode .end-actions .share-btn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;padding:clamp(9px,1.6vh,12px) 14px;border:1px solid #efe2c48c;border-radius:9px;background:#0b090899;font:600 clamp(14px,2vh,17px) var(--f-body);transition:background .2s,border-color .2s}
+#overlay.results-mode .end-actions .share-btn:hover{background:#3a1311;border-color:var(--bone)}
+#overlay.results-mode .end-actions .share-btn[hidden]{display:none}
+#overlay.results-mode .hint{margin:clamp(8px,1.6vh,14px) 0 0;max-width:none;font:italic clamp(14px,2vh,17px) var(--f-body);letter-spacing:0;color:var(--bone-dim)}
+/* tarjeta de ranking */
+.er-star{color:var(--blood-hi);font-size:24px;line-height:1}
+.end-rank h2{margin:6px 0 0;font:400 clamp(20px,3.2vh,27px) var(--f-caps);letter-spacing:.06em;color:var(--bone)}
+.er-sub{margin:2px 0 clamp(8px,1.6vh,14px);font:italic clamp(14px,2vh,17px) var(--f-body);color:var(--bone-dim)}
+.end-rank ol{margin:0;padding:0;list-style:none;border-top:1px solid #cdbd9c40;border-bottom:1px solid #cdbd9c40}
+.end-rank li{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:14px;padding:clamp(7px,1.5vh,13px) 12px;border-bottom:1px solid #cdbd9c26;font:clamp(17px,2.8vh,23px) var(--f-body);color:var(--bone);text-align:left}
+.end-rank li:last-child{border-bottom:0}
+.end-rank li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.end-rank li b{font-weight:400;font-variant-numeric:lining-nums}
+.end-rank li.is-me{margin:3px -10px;padding-inline:22px;border:1px solid #e0a95acc;border-radius:9px;background:linear-gradient(180deg,#7a1416,#4a0b0c);box-shadow:0 6px 22px #0008,0 0 18px #d4282a33}
+.end-rank li.is-me span{font-weight:600}
+.end-rank li.er-gap{display:block;padding:0;text-align:center;color:var(--bone-dim);line-height:1.2}
+.er-num{position:relative;justify-self:center;display:grid;place-items:center;width:30px;height:30px;font:600 22px var(--f-body);font-style:normal;color:var(--bone)}
+.er-m1,.er-m2,.er-m3{border-radius:50%;font-size:16px;color:#3a2108;box-shadow:inset 0 0 0 2px #fff6,0 2px 5px #000a}
+.er-m1{background:radial-gradient(circle at 35% 30%,#fff0b0,#e7b333 55%,#9c6a12)}
+.er-m2{background:radial-gradient(circle at 35% 30%,#fff,#c9cdd1 55%,#7e858b);color:#2b2f33}
+.er-m3{background:radial-gradient(circle at 35% 30%,#ffd5a8,#cf8240 55%,#7a4516);color:#3a1d08}
+.er-m1::before,.er-m2::before,.er-m3::before{content:"";position:absolute;inset:-9px;z-index:-1;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cellipse%20cx%3D%2215.1%22%20cy%3D%2240.8%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(243%2015.1%2040.8)%22%2F%3E%3Cellipse%20cx%3D%2232.9%22%20cy%3D%2240.8%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-63%2032.9%2040.8)%22%2F%3E%3Cellipse%20cx%3D%2210.1%22%20cy%3D%2237.0%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(262%2010.1%2037.0)%22%2F%3E%3Cellipse%20cx%3D%2237.9%22%20cy%3D%2237.0%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-82%2037.9%2037.0)%22%2F%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%2231.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(281%206.6%2031.7)%22%2F%3E%3Cellipse%20cx%3D%2241.4%22%20cy%3D%2231.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-101%2041.4%2031.7)%22%2F%3E%3Cellipse%20cx%3D%225.1%22%20cy%3D%2225.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(300%205.1%2025.7)%22%2F%3E%3Cellipse%20cx%3D%2242.9%22%20cy%3D%2225.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-120%2042.9%2025.7)%22%2F%3E%3Cellipse%20cx%3D%225.6%22%20cy%3D%2219.4%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(319%205.6%2019.4)%22%2F%3E%3Cellipse%20cx%3D%2242.4%22%20cy%3D%2219.4%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-139%2042.4%2019.4)%22%2F%3E%3Cellipse%20cx%3D%228.1%22%20cy%3D%2213.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(338%208.1%2013.7)%22%2F%3E%3Cellipse%20cx%3D%2239.9%22%20cy%3D%2213.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-158%2039.9%2013.7)%22%2F%3E%3Cpath%20d%3D%22M14%2041.5Q24%2046%2034%2041.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cellipse%20cx%3D%2215.1%22%20cy%3D%2240.8%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(243%2015.1%2040.8)%22%2F%3E%3Cellipse%20cx%3D%2232.9%22%20cy%3D%2240.8%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-63%2032.9%2040.8)%22%2F%3E%3Cellipse%20cx%3D%2210.1%22%20cy%3D%2237.0%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(262%2010.1%2037.0)%22%2F%3E%3Cellipse%20cx%3D%2237.9%22%20cy%3D%2237.0%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-82%2037.9%2037.0)%22%2F%3E%3Cellipse%20cx%3D%226.6%22%20cy%3D%2231.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(281%206.6%2031.7)%22%2F%3E%3Cellipse%20cx%3D%2241.4%22%20cy%3D%2231.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-101%2041.4%2031.7)%22%2F%3E%3Cellipse%20cx%3D%225.1%22%20cy%3D%2225.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(300%205.1%2025.7)%22%2F%3E%3Cellipse%20cx%3D%2242.9%22%20cy%3D%2225.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-120%2042.9%2025.7)%22%2F%3E%3Cellipse%20cx%3D%225.6%22%20cy%3D%2219.4%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(319%205.6%2019.4)%22%2F%3E%3Cellipse%20cx%3D%2242.4%22%20cy%3D%2219.4%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-139%2042.4%2019.4)%22%2F%3E%3Cellipse%20cx%3D%228.1%22%20cy%3D%2213.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(338%208.1%2013.7)%22%2F%3E%3Cellipse%20cx%3D%2239.9%22%20cy%3D%2213.7%22%20rx%3D%224.4%22%20ry%3D%221.9%22%20transform%3D%22rotate(-158%2039.9%2013.7)%22%2F%3E%3Cpath%20d%3D%22M14%2041.5Q24%2046%2034%2041.5%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.er-m1::before{background:#e7b333}.er-m2::before{background:#c9cdd1}.er-m3::before{background:#cf8240}
+.er-num{z-index:0;isolation:isolate}
+.er-pos{padding:clamp(10px,2.2vh,20px) 0 clamp(8px,1.6vh,14px);border-bottom:1px solid #cdbd9c40}
+.er-pos small{font:400 clamp(13px,1.9vh,16px) var(--f-caps);letter-spacing:.2em;color:var(--bone-dim)}
+.er-pos strong{display:block;margin:2px 0;font:600 clamp(32px,5.6vh,46px) var(--f-body);line-height:1.1;color:var(--bone)}
+.er-pos p{margin:0;font:italic clamp(15px,2.3vh,20px) var(--f-body);color:var(--bone)}
+.er-note{margin:clamp(8px,1.6vh,14px) 0 0;font:italic 13.5px var(--f-body);color:var(--bone-dim)}
+@media (max-width:1040px){#overlay.results-mode{align-items:flex-start;align-content:flex-start}#overlay.results-mode .intro{order:1}}
+@media (max-width:700px){#overlay.results-mode{background:radial-gradient(ellipse 90% 70% at 50% 40%,#0b0908b0,#0b0908f2)}}
+@media (max-width:560px){#overlay.results-mode{padding:12px 10px 20px}
+  #overlay.results-mode .intro{padding:14px 14px 12px}
+  #overlay.results-mode .eyebrow{font-size:10px;letter-spacing:.12em}
+  #overlay.results-mode .medals{gap:6px}#overlay.results-mode .medals span{font-size:10px;padding:5px 7px}
+  #overlay.results-mode .play{font-size:18px;gap:10px}
+  #overlay.results-mode .end-actions{gap:8px}#overlay.results-mode .end-actions .share-btn{font-size:13px;gap:7px;padding:9px 6px}
+  .end-rank li{grid-template-columns:40px 1fr auto;gap:10px;padding-inline:8px}
+  .end-rank li.is-me{margin-inline:-6px;padding-inline:14px}}
+@media (max-height:860px) and (min-width:1041px){#overlay.results-mode{padding-block:10px}#overlay.results-mode .intro{padding:12px 30px 10px}#overlay.results-mode h1{font-size:54px}#overlay.results-mode #message{margin:2px 0 6px}#overlay.results-mode .result-stats{padding:5px 0}#overlay.results-mode .medals{margin-top:7px}#overlay.results-mode #resultNote{margin-top:6px}#overlay.results-mode .rank-box{margin-top:8px;padding:9px 24px}#overlay.results-mode .rank-box form{gap:6px;margin-top:6px}#overlay.results-mode .rank-box input[type=text]{padding:7px 12px}#overlay.results-mode .rank-box button{padding:7px 20px}#overlay.results-mode .play{margin-top:10px;padding:10px 20px}#overlay.results-mode .end-actions .share-btn{margin-top:9px;padding:8px 14px}#overlay.results-mode .hint{margin-top:7px}}
+@media (prefers-reduced-motion:reduce){#overlay.results-mode,#overlay.results-mode .intro,.end-rank{animation:none}}
+</style><link rel="preload" as="image" href="img/boton-jugar.webp"></head><body>
+<section id="home" class="home" aria-label="Menú de ¡Corre! Krampus"><div class="home-bg" aria-hidden="true"></div><div class="home-snow" aria-hidden="true"></div><div class="home-snow two" aria-hidden="true"></div>
+<div class="home-tools"><a class="h-icon" href="../secreto.html#juego" aria-label="Volver a la guarida" title="Volver a la guarida"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><button class="h-icon" id="homeSound" type="button" aria-pressed="false" aria-label="Sonido" title="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button class="h-icon" id="homeSettings" type="button" aria-label="Ajustes" title="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M21.5 12h-2.6M5.1 12H2.5M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8M18.7 18.7l-1.8-1.8M7.1 7.1L5.3 5.3"/><circle cx="12" cy="12" r="6.6"/></svg></button></div>
+<div class="home-panel"><p class="home-eyebrow">LA NOCHE MÁS LARGA</p><p class="home-title" role="heading" aria-level="1"><span>¡Corre!</span>Krampus</p><p class="home-tag">Esta noche, el regalo eres tú.</p><button id="homePlay" class="home-play" type="button" aria-label="Jugar"><img src="img/boton-jugar.webp" alt="" width="480" height="480" decoding="async" fetchpriority="high"><span class="shine" aria-hidden="true"></span></button><div class="home-record"><span>TU RÉCORD</span><strong id="menuBest">0 m</strong></div><p class="home-rank" id="menuRankCard" hidden>Tu puesto en el ranking: <b id="menuRank">—</b></p><div class="home-top" id="menuTop" hidden><p>LOS QUE MÁS HUYERON</p><ol id="menuTopList"></ol></div><p class="home-prize">Juega y participa por premios</p><nav class="home-links" aria-label="Información"><button type="button" data-open="helpOpen">Cómo jugar</button><button type="button" data-open="privacyOpen">Privacidad</button><span>Juego creado con ayuda de IA</span></nav></div></section>
 <main><header><a class="brand" href="../secreto.html#juego" aria-label="Volver a la guarida" title="Volver a la guarida">K<span>✦</span></a><div class="edition">UNA PERSECUCIÓN NAVIDEÑA<br><b>LA NOCHE MÁS LARGA</b></div><div class="tools"><button id="sound" aria-pressed="false" aria-label="Activar sonido">Sonido: no</button><button id="settingsOpen" class="icon-button" aria-label="Ajustes" title="Ajustes">⚙</button><button id="fullscreen" class="icon-button" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa" hidden>⛶</button><button id="pause" aria-label="Pausar juego">Ⅱ</button></div></header>
 <section class="arena" aria-label="Juego de escapar de Krampus"><canvas id="game" width="1280" height="720" aria-label="Krampus te persigue. Flecha arriba para saltar y abajo para deslizarte. En celular, desliza hacia arriba o abajo."></canvas><div class="hud"><div><small>DISTANCIA</small><strong id="score">0000 <em>m</em></strong></div><div class="danger"><small id="dangerLabel">KRAMPUS TE SIGUE</small><div class="track"><i id="dangerBar"></i></div></div><div class="best"><small id="bestLabel">RÉCORD ESCAPAR</small><strong id="best">0 <em>m</em></strong></div></div>
-<div id="runInfo" class="run-info" hidden><div id="runStats" class="run-stats"><span>● <b id="cookieCount">0</b> galletas</span><span id="combo">¡A correr!</span><span id="shield">5 galletas para escudo</span></div><div class="journey"><i id="progressFill"></i></div><small id="destination">1500 m al refugio</small></div><div id="overlay" class="overlay"><div class="intro"><p class="eyebrow" id="eyebrow">UNA NOCHE. UNA ÚLTIMA OPORTUNIDAD.</p><h1 id="title"><span class="title-small">¡CORRE!</span><br><span>KRAMPUS</span></h1><p id="message">Esta noche, el regalo eres tú.<br>Salta, deslízate y no mires atrás.</p><div id="results" class="results" hidden><div class="result-stats"><div><strong id="resultTime">0:00</strong><small>TIEMPO</small></div><div><strong id="resultStreak">0</strong><small>MEJOR RACHA</small></div><div><strong id="resultDodges">0</strong><small>ESQUIVAS</small></div></div><div class="medals" aria-label="Medallas de esta partida"><span id="medalStreak"></span><span id="medalCookies"></span><span id="medalEscape"></span></div><p id="resultNote"></p><p id="oracleLine" class="oracle-line" hidden></p><div id="rankBox" class="rank-box" hidden aria-live="polite"></div></div><div id="modes" class="modes" aria-label="Modo de juego"><button id="escape" aria-pressed="true">Escapar · 1.500 m</button><button id="infinite" aria-pressed="false">Infinito</button><button id="practice" aria-pressed="false">Practicar</button></div><label id="characterPicker" class="character-picker"><span>ELIGE PERSONAJE</span><select id="character" aria-label="Personaje"><option value="nico">Nico · bufanda dorada</option><option value="luna">Luna · abrigo turquesa</option><option value="teo">Teo · gorro violeta</option></select></label><button class="play" id="play">EMPEZAR A CORRER <span>▶</span></button><button id="restart" class="restart" hidden>Reiniciar esta partida</button><button id="share" class="share-btn" type="button" hidden>Compartir resultado</button><p class="hint" id="hint">Llega al refugio. Cada 5 galletas ganas un escudo.</p></div></div><div id="practiceCoach" class="practice-coach" hidden><small>PRÁCTICA <b id="practiceSteps">1 / 3</b></small><strong id="practiceTitle">Salta el tronco</strong><span id="practiceHint">Pulsa ↑ o espacio, o desliza hacia arriba.</span></div><div id="countdown" class="countdown" hidden role="status" aria-live="polite"><span>PREPÁRATE</span><strong id="countNumber">3</strong><small>La carrera continúa…</small></div><div class="toast" id="toast" aria-live="polite"></div><div class="mobile"><button id="slide">↓ DESLIZAR</button><button id="jump">↑ SALTAR</button></div></section>
+<div id="runInfo" class="run-info" hidden><div id="runStats" class="run-stats"><span>● <b id="cookieCount">0</b> galletas</span><span id="combo">¡A correr!</span><span id="shield">5 galletas para escudo</span></div><div class="journey"><i id="progressFill"></i></div><small id="destination">1500 m al refugio</small></div><div id="overlay" class="overlay"><aside id="endRank" class="end-rank r-card" hidden aria-live="polite"><div class="er-star" aria-hidden="true">✦</div><h2>Los que más huyeron</h2><p class="er-sub">Ranking de la guarida</p><ol id="endRankList"></ol><div class="er-pos"><small>TU POSICIÓN</small><strong id="endRankPos">—</strong><p id="endRankGap"></p></div><p class="er-note" id="endRankNote"></p><button id="endContinue" class="er-continue" type="button">Continuar</button></aside><div class="intro"><p class="eyebrow" id="eyebrow">UNA NOCHE. UNA ÚLTIMA OPORTUNIDAD.</p><h1 id="title"><span class="title-small">¡CORRE!</span><br><span>KRAMPUS</span></h1><p id="message">Esta noche, el regalo eres tú.<br>Corre sin parar: cada vez más rápido, cada vez más peligros.</p><div id="menuInfo" hidden></div><div id="results" class="results" hidden><div class="result-stats"><div><strong id="resultTime">0:00</strong><small>TIEMPO</small></div><div><strong id="resultStreak">0</strong><small>MEJOR RACHA</small></div><div><strong id="resultDodges">0</strong><small>ESQUIVAS</small></div></div><div class="medals" aria-label="Medallas de esta partida"><span id="medalStreak"></span><span id="medalCookies"></span><span id="medalEscape"></span></div><p id="resultNote"></p><p id="oracleLine" class="oracle-line" hidden></p><div id="rankBox" class="rank-box" hidden aria-live="polite"></div></div><div id="modes" class="modes" aria-label="Modo de juego"><button id="escape" aria-pressed="true">Escapar · 1.500 m</button><button id="infinite" aria-pressed="false">Infinito</button><button id="practice" aria-pressed="false">Practicar</button></div><label id="characterPicker" class="character-picker"><span>ELIGE PERSONAJE</span><select id="character" aria-label="Personaje"><option value="nico">Nico · bufanda dorada</option><option value="luna">Luna · abrigo turquesa</option><option value="teo">Teo · gorro violeta</option></select></label><button class="play" id="play">EMPEZAR A CORRER <span>▶</span></button><button id="restart" class="restart" hidden>Reiniciar esta partida</button><button id="pauseMenu" type="button">Volver al menú</button><div class="end-actions"><button id="share" class="share-btn" type="button" hidden>Compartir resultado</button><button id="toMenu" class="share-btn" type="button">Volver al menú</button></div><p class="hint" id="hint">Cada 250 m sube el nivel. Cada 5 galletas ganas un escudo.</p></div></div><div id="practiceCoach" class="practice-coach" hidden><small>PRÁCTICA <b id="practiceSteps">1 / 3</b></small><strong id="practiceTitle">Salta el tronco</strong><span id="practiceHint">Pulsa ↑ o espacio, o desliza hacia arriba.</span></div><div id="countdown" class="countdown" hidden role="status" aria-live="polite"><span>PREPÁRATE</span><strong id="countNumber">3</strong><small>La carrera continúa…</small></div><div class="toast" id="toast" aria-live="polite"></div><button id="pauseFab" type="button" aria-label="Pausar juego" title="Pausar (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button><div class="mobile"><button id="slide">↓ DESLIZAR</button><button id="jump">↑ SALTAR</button></div></section>
 <footer><div class="instructions"><span><kbd>↑</kbd> / <kbd>ESPACIO</kbd> Saltar</span><span><kbd>↓</kbd> Deslizar</span><span><kbd>P</kbd> Pausa</span><span class="cookie">● Galletas = impulso</span></div><div class="footer-actions"><button id="helpOpen">Cómo jugar</button><button id="privacyOpen">Privacidad</button></div></footer><div class="credit">UN PEQUEÑO SUSTO. UNA GRAN CARRERA. <span>Juego creado con ayuda de IA</span></div></main>
-<dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">A tu ritmo</h2><p class="settings-lead">Ajusta el sonido y los efectos del juego.</p><label class="volume-label" for="volume">Volumen <output id="volumeValue" for="volume">70%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="70"><p class="settings-note">Activa «Sonido» en la barra del juego para escucharlo.</p><label class="effects-toggle"><input id="reduceEffects" type="checkbox"><span><b>Reducir efectos visuales</b><small>Sin sacudidas ni destellos; menos nieve y partículas. Conserva los movimientos necesarios para jugar.</small></span></label><p class="settings-note">Se respeta la preferencia de movimiento reducido de tu dispositivo. Estos ajustes solo duran esta sesión.</p><p id="legacyRecord" class="settings-note" hidden></p><p id="displayStatus" role="status"></p><button id="settingsClose">Listo</button></dialog><dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">Que no te alcance Krampus</h2><p>Elige <b>Practicar</b> para aprender los tres movimientos sin perder. Si chocas, repites el ejercicio. La práctica no modifica tu récord.</p><p>Corre hasta el refugio a <b>1.500 metros</b>, o elige Infinito para superar tu récord.</p><ul><li><b>Saltar:</b> ↑ o espacio. En celular, desliza hacia arriba o pulsa SALTAR. Si mantienes presionado saltas más alto; un toque corto da un salto bajo.</li><li><b>Deslizarte:</b> ↓. En celular, desliza hacia abajo o pulsa DESLIZAR. Si lo mantienes, sigues deslizándote. En el aire, baja más rápido.</li><li><b>Murciélagos:</b> después de 600 metros vuelan a la altura de tu cabeza. Deslízate por debajo.</li><li><b>La cadena de Krampus:</b> cuando ruge y su cadena brilla, va a lanzarla. Deslízate antes de que te alcance.</li><li><b>Bolas de nieve:</b> aparecen después de los primeros 400 metros. Sáltalas cuando se acerquen.</li><li><b>Galletas en el aire:</b> salta para alcanzarlas; no es obligatorio recogerlas.</li><li><b>Galletas:</b> alejan un poco a Krampus. Cada cinco consigues un escudo que absorbe un golpe.</li><li><b>Rachas:</b> esquiva sin chocar. Cada cinco esquivas recuperas un poco de ventaja.</li><li><b>Ranking:</b> en el modo Infinito puedes publicar tu marca con un apodo y verla en la guarida.</li><li><b>Pausa:</b> pulsa P o Ⅱ. Al volver, tienes tres segundos para prepararte.</li></ul><p>Consigue las tres medallas de cada partida: diez esquivas seguidas, diez galletas y llegar al refugio. Las de racha y galletas se celebran en plena carrera; solo se anuncian una vez por partida. Los tres personajes corren y saltan igual. Las medallas y tu elección de personaje no se guardan; solo se conservan tus récords locales, separados por modo.</p><button id="helpClose">Entendido</button></dialog><dialog id="privacy"><h2>Privacidad <small>⚠ provisional</small></h2><p>El juego no incorpora analítica ni cookies publicitarias. Guarda tus récords de Escapar e Infinito en este navegador hasta que los borres.</p><p><b>Ranking (opcional).</b> Si en el modo Infinito aceptas publicar tu marca, guardamos en nuestra base de datos (Supabase) el apodo que elijas, tu mejor marca y la hora de inicio de cada partida (para validar que la marca es posible; se borra al día), ligados al correo con el que entraste. En el ranking solo se ven el apodo y los metros. Puedes retirarte cuando quieras desde la guarida.</p><p>El juego se creó con ayuda de IA. Durante la partida no utiliza IA ni envía tus jugadas a un proveedor de IA.</p><p>Responsable, contacto, canal para ejercer tus derechos y servicios de terceros: <a href="../privacidad.html" target="_blank" rel="noopener">política de privacidad de Krampus</a>.</p><button id="erase">Borrar todos los récords locales</button><button id="privacyClose">Cerrar</button></dialog><script src="../js/frases.js"></script><script src="../js/api.js"></script><script src="assets/audio.3122360189efef0f.js"></script><script src="assets/game.5cbc05ee7f2d0031.js"></script></body></html>
+<dialog id="settings" aria-labelledby="settingsTitle"><h2 id="settingsTitle">A tu ritmo</h2><p class="settings-lead">Ajusta el sonido y los efectos del juego.</p><label class="volume-label" for="volume">Volumen <output id="volumeValue" for="volume">70%</output></label><input id="volume" type="range" min="0" max="100" step="5" value="70"><p class="settings-note">Activa «Sonido» en la barra del juego para escucharlo.</p><label class="effects-toggle"><input id="reduceEffects" type="checkbox"><span><b>Reducir efectos visuales</b><small>Sin sacudidas ni destellos; menos nieve y partículas. Conserva los movimientos necesarios para jugar.</small></span></label><p class="settings-note">Se respeta la preferencia de movimiento reducido de tu dispositivo. Estos ajustes solo duran esta sesión.</p><p id="legacyRecord" class="settings-note" hidden></p><p id="displayStatus" role="status"></p><button id="settingsClose">Listo</button></dialog><dialog id="help" aria-labelledby="helpTitle"><h2 id="helpTitle">Que no te alcance Krampus</h2><p>Corre todo lo que puedas. <b>Cada 250 metros sube el nivel</b>: vas más rápido, los obstáculos llegan más seguidos y en series más largas. Krampus te atrapa al tercer golpe.</p><ul><li><b>Saltar:</b> ↑ o espacio. En celular, desliza hacia arriba o pulsa SALTAR. Si mantienes presionado saltas más alto; un toque corto da un salto bajo.</li><li><b>Deslizarte:</b> ↓. En celular, desliza hacia abajo o pulsa DESLIZAR. Si lo mantienes, sigues deslizándote. En el aire, baja más rápido.</li><li><b>Murciélagos:</b> después de 400 metros vuelan a la altura de tu cabeza. Deslízate por debajo.</li><li><b>La cadena de Krampus:</b> cuando aparece un <b>!</b> sobre su cabeza, va a lanzarla. El anillo se cierra y el signo cambia a <b>↓</b>: ese es el momento de deslizarte.</li><li><b>Bolas de nieve:</b> aparecen después de los primeros 250 metros. Sáltalas cuando se acerquen.</li><li><b>Grupos pegados:</b> cuando vas rápido aparecen varios obstáculos juntos (tres bolas de nieve, una fila de murciélagos…). Mantén presionado el salto para quedarte más tiempo en el aire, o mantén el deslizamiento hasta pasar todos.</li><li><b>Galletas en el aire:</b> salta para alcanzarlas; no es obligatorio recogerlas.</li><li><b>Galletas:</b> alejan un poco a Krampus. Cada cinco consigues un escudo que absorbe un golpe.</li><li><b>Rachas:</b> esquiva sin chocar. Cada cinco esquivas recuperas un poco de ventaja.</li><li><b>Ranking:</b> al terminar puedes publicar tu marca con un apodo y verla en la guarida.</li><li><b>Pausa:</b> pulsa P o Ⅱ. Al volver, tienes tres segundos para prepararte.</li></ul><p>Consigue las tres medallas de cada partida: diez esquivas seguidas, diez galletas y 1.000 metros. Las de racha y galletas se celebran en plena carrera; solo se anuncian una vez por partida. En cada partida corre un personaje distinto al azar (Nico, Luna o Teo); los tres corren y saltan igual. Las medallas no se guardan; solo se conserva tu récord local.</p><button id="helpClose">Entendido</button></dialog><dialog id="privacy"><h2>Privacidad <small>⚠ provisional</small></h2><p>El juego no incorpora analítica ni cookies publicitarias. Guarda tus récords de Escapar e Infinito en este navegador hasta que los borres.</p><p><b>Ranking (opcional).</b> Si en el modo Infinito aceptas publicar tu marca, guardamos en nuestra base de datos (Supabase) el apodo que elijas, tu mejor marca y la hora de inicio de cada partida (para validar que la marca es posible; se borra al día), ligados al correo con el que entraste. En el ranking solo se ven el apodo y los metros. Puedes retirarte cuando quieras desde la guarida.</p><p>El juego se creó con ayuda de IA. Durante la partida no utiliza IA ni envía tus jugadas a un proveedor de IA.</p><p>Responsable, contacto, canal para ejercer tus derechos y servicios de terceros: <a href="../privacidad.html" target="_blank" rel="noopener">política de privacidad de Krampus</a>.</p><button id="erase">Borrar todos los récords locales</button><button id="privacyClose">Cerrar</button></dialog><script src="../js/frases.js"></script><script src="../js/api.js"></script><script src="assets/audio.3122360189efef0f.js"></script><script src="assets/game.5b385395f0411730.js"></script><script>/* portada: muestra el menú, anima el botón de jugar y lo conecta con el juego */
+(()=>{const $=id=>document.getElementById(id),home=$('home'),play=$('homePlay'),snd=$('homeSound'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let leaving=false;
+function hide(){if(home.hidden||home.classList.contains('is-out'))return;home.classList.add('is-out');document.body.classList.remove('home-open');setTimeout(()=>{if(home.classList.contains('is-out'))home.hidden=true;play.classList.remove('go');leaving=false},460)}
+function show(){window.krampusMenu&&window.krampusMenu();home.hidden=false;void home.offsetWidth;home.classList.remove('is-out');document.body.classList.add('home-open');play.focus({preventScroll:true})}
+document.body.classList.add('home-open');
+let abandon=false;
+play.addEventListener('click',()=>{if(leaving)return;leaving=true;play.classList.add('go');setTimeout(()=>{if(abandon)$('restart').click();abandon=false;if(!$('overlay').classList.contains('hidden'))$('play').click()},reduce?0:260)});
+$('pauseMenu').addEventListener('click',()=>{abandon=true;show()});
+/* cualquier forma de empezar (tecla ↑, espacio, botón) oculta la portada */
+new MutationObserver(()=>{if($('overlay').classList.contains('hidden'))hide()}).observe($('overlay'),{attributes:true,attributeFilter:['class']});
+const syncSound=()=>{const on=$('sound').getAttribute('aria-pressed')==='true';snd.setAttribute('aria-pressed',String(on));snd.setAttribute('aria-label',on?'Silenciar sonido':'Activar sonido');snd.title=on?'Sonido activado':'Sonido silenciado'};
+new MutationObserver(syncSound).observe($('sound'),{attributes:true,attributeFilter:['aria-pressed']});syncSound();
+snd.addEventListener('click',()=>$('sound').click());$('homeSettings').addEventListener('click',()=>$('settingsOpen').click());
+home.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.open).click()));
+$('toMenu').addEventListener('click',show);
+$('pauseFab').addEventListener('click',e=>{$('pause').click();e.currentTarget.blur()});
+/* fin de partida en dos pasos: ranking → resultados. Si el ranking no carga, se salta. */
+const ov=$('overlay'),card=$('endRank');let wasResults=false,waitT=0;
+const toResults=()=>{clearTimeout(waitT);ov.dataset.step='results';ov.scrollTop=0;$('play').focus({preventScroll:true})};
+const syncRank=()=>{const st=card.dataset.state||'off';ov.dataset.rank=st;if(ov.dataset.step!=='rank')return;
+  if(st==='off')toResults();else if(st==='ready'){clearTimeout(waitT);$('endContinue').focus({preventScroll:true})}};
+new MutationObserver(()=>{const on=ov.classList.contains('results-mode')&&!ov.classList.contains('hidden');
+  if(on&&!wasResults){ov.dataset.step='rank';syncRank();clearTimeout(waitT);if(ov.dataset.step==='rank'&&card.dataset.state!=='ready')waitT=setTimeout(()=>{if(card.dataset.state!=='ready')toResults()},5000)}
+  if(!on&&!ov.classList.contains('results-mode'))delete ov.dataset.step;wasResults=on}).observe(ov,{attributes:true,attributeFilter:['class']});
+new MutationObserver(syncRank).observe(card,{attributes:true,attributeFilter:['data-state']});
+$('endContinue').addEventListener('click',toResults);
+})();</script></body></html>
 
 
