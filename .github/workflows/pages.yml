@@ -15,17 +15,24 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Dos trabajos (como la plantilla oficial): primero se empaqueta el sitio y después se publica.
+# En un solo trabajo, a veces la publicación buscaba el paquete antes de que GitHub lo registrara.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
           path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
