@@ -403,7 +403,8 @@ $("#lightbox").addEventListener("keydown", (e) => {
       <small>Risaralda (Colombia) · Castillo-Caturra · 86 puntos SCA · proceso lavado · tostión media.
         Notas de panela, chocolate, caramelo, frutos rojos y naranja.</small></span></li>
     <li><span>La <strong>Krampus Bag</strong>
-      <small>Tote negra con cadena, cascabel, imperdibles y el símbolo de Krampus. Para cargar el ritual.</small></span></li>`;
+      <small>Tote negra con cadena, cascabel, imperdibles y el símbolo de Krampus. Para cargar el ritual.
+        Incluye una carta de revelación y un código de acceso único para entrar a nuestra página interactiva y descubrir juegos y premios.</small></span></li>`;
 
   // fotos de la bolsa: miniaturas que abren la galería completa
   const BOLSA = [
