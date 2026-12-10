@@ -5,18 +5,10 @@
 /* ⚠ CONFIGURACIÓN: cambia estos datos antes de publicar */
 const CONFIG = {
   producto: "Krampus Bag",
-  precio: 150000,                 // ⚠ PENDIENTE: precio en pesos colombianos (COP)
-  tipoLlave: "Llave Bre-B",        // p. ej. "Llave Bre-B", "Nequi", "Daviplata"
-  llave: "@krampusbeer",          // ⚠ PENDIENTE: la llave real a donde se envía el dinero
-  titular: "Titular: NOMBRE PENDIENTE", // ⚠ PENDIENTE: nombre que verá el cliente al pagar
-  whatsapp: "573000000000",       // ⚠ PENDIENTE: número con indicativo, sin + ni espacios
-  cervezas: 4,                    // ⚠ PENDIENTE: cuántas cervezas trae la bolsa
-  cartas: [
-    { src: "Img/web/carta-trineo.jpg", alt: "Ilustración de Krampus en trineo llevando niños en su cesto" },
-    { src: "Img/web/carta-leyenda.jpg", alt: "Carta 'Krampus': la leyenda de los Alpes" },
-    { src: "Img/web/carta-krampus.jpg", alt: "Carta manuscrita firmada por Krampus: 'Has recibido mi visita'" },
-    { src: "Img/web/carta-ritual.jpg", alt: "Carta 'The Krampus Ritual': enciende la oscuridad, abre la caja" },
-  ],
+  precio: 220000,                 // precio de pre-venta en pesos colombianos (COP)
+  correo: "contact@thekrampusbag.com", // aquí llegan los comprobantes
+  envio: "enviar-comprobante.php",    // script PHP del hosting (SiteGround) que envía el correo
+  cervezas: 1,                    // la bolsa trae una cerveza
 };
 
 const $ = (s) => document.querySelector(s);
@@ -35,6 +27,8 @@ $("#year").textContent = new Date().getFullYear();
    La baja con cuidado, la suelta y ahí mismo se esfuma.
    Encima de la foto se dibuja (en coordenadas de la imagen) el pelo del antebrazo, calculado
    sobre la silueta real del PNG, y un grillete oxidado con una cadena rota en la muñeca. */
+// En celulares el humo se hace solo con opacidad (el filtro de distorsión se recalcula en cada cuadro y traba la animación)
+const ligero = matchMedia("(max-width: 700px), (pointer: coarse)").matches;
 const handAnim = (function hand() {
   const el = $("#hand");
   const img = el.querySelector(".hand-img");
@@ -107,7 +101,8 @@ const handAnim = (function hand() {
     // Pelo del antebrazo (el brazo llega desde la izquierda; la muñeca está en x≈1040):
     // mechones largos por los bordes, peinados hacia el codo, más cortos junto a la muñeca
     let furIn = ""; // capa de encima del brazo (semitransparente: da volumen sin tapar la foto)
-    for (let X = 0; X < 1000; X += 2.5 + rnd() * 2) {
+    const paso = ligero ? 2 : 1;
+    for (let X = 0; X < 1000; X += (2.5 + rnd() * 2) * paso) {
       const e = edge(X);
       if (!e) continue;
       const [top, bot] = e;
@@ -121,7 +116,7 @@ const handAnim = (function hand() {
       fur += lock(X + rnd() * 4, bot - 8, norm(-0.45 + (rnd() - 0.5) * 0.6, 1), (95 + rnd() * 135) * grow + 14, 2.5 + rnd() * 3);
       fur += lock(X + rnd() * 4, bot - 26, norm(-0.8 + (rnd() - 0.5) * 0.5, 0.9), (65 + rnd() * 90) * grow + 12, 3 + rnd() * 2.5, false);
       // encima del brazo: mechones largos peinados hacia el codo
-      for (let k = 0; k < 5; k++) {
+      for (let k = 0; k < (ligero ? 3 : 5); k++) {
         const y = top + 20 + rnd() * Math.max(1, bot - top - 40);
         furIn += lock(X + rnd() * 6, y, norm(-1, (rnd() - 0.5) * 0.5), (70 + rnd() * 85) * grow + 12, 2.5 + rnd() * 2.5, k < 1);
       }
@@ -163,11 +158,20 @@ const handAnim = (function hand() {
       `<linearGradient id="manoSombraHierro" x1="0" y1="0" x2="0" y2="1">` +
       `<stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>` +
       `<stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></linearGradient></defs>` +
-      `<g class="fur-in">${furIn}</g><g class="fur">${fur}</g>` + chain(1038, F(bot + 4), 7) + shackle + ring;
+      `<g class="fur-in">${furIn}</g><g class="fur">${fur}</g>` + shackle;
+    const cadena = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    cadena.setAttribute("class", "hand-extras hand-chain");
+    cadena.setAttribute("viewBox", "0 0 2172 1158");
+    cadena.setAttribute("preserveAspectRatio", "xMinYMin meet");
+    cadena.setAttribute("aria-hidden", "true");
+    cadena.style.transformOrigin = `${((1038 / 2172) * 100).toFixed(2)}% ${(((bot + 4) / 1158) * 100).toFixed(2)}%`;
+    cadena.innerHTML = chain(1038, F(bot + 4), 7) + ring;
+    extras.after(cadena);
   }
 
   /* Efecto de humo: e = 0 (nítida) … 1 (deshecha en humo) */
   function smokeFx(e) {
+    if (ligero) return;
     if (disp) disp.setAttribute("scale", (e * 140).toFixed(1));
     css("filter",
       `url(#esfumar) blur(${(e * 6).toFixed(2)}px) grayscale(${e.toFixed(2)}) brightness(${(1 - e * 0.45).toFixed(2)}) ` +
@@ -240,15 +244,16 @@ const handAnim = (function hand() {
   const c = $("#snow");
   const ctx = c.getContext("2d");
   let w, h, flakes;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5);
   const resize = () => {
-    w = c.width = innerWidth * devicePixelRatio;
-    h = c.height = innerHeight * devicePixelRatio;
+    w = c.width = innerWidth * dpr;
+    h = c.height = innerHeight * dpr;
     const n = Math.min(140, Math.floor(innerWidth / 9));
     flakes = Array.from({ length: n }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      r: (Math.random() * 1.6 + 0.4) * devicePixelRatio,
-      v: (Math.random() * 0.5 + 0.2) * devicePixelRatio,
+      r: (Math.random() * 1.6 + 0.4) * dpr,
+      v: (Math.random() * 0.5 + 0.2) * dpr,
       d: Math.random() * Math.PI * 2,
       ember: Math.random() < 0.08,
     }));
@@ -261,7 +266,7 @@ const handAnim = (function hand() {
     for (const f of flakes) {
       f.d += 0.01;
       f.y += f.ember ? -f.v : f.v;
-      f.x += Math.sin(f.d) * 0.3 * devicePixelRatio;
+      f.x += Math.sin(f.d) * 0.3 * dpr;
       if (f.y > h + 5) f.y = -5;
       if (f.y < -5) f.y = h + 5;
       ctx.beginPath();
@@ -313,83 +318,113 @@ $("#ageNo").addEventListener("click", () => {
   $("#ageNo").hidden = true;
 });
 
-/* ---------- Botella de Krampus Beer (SVG) ---------- */
-const bottle = (id) => `
-    <svg viewBox="0 0 80 260" aria-hidden="true">
-      <defs>
-        <linearGradient id="glass${id}" x1="0" x2="1">
-          <stop offset="0" stop-color="#120a06"/><stop offset=".45" stop-color="#3a2114"/><stop offset="1" stop-color="#0b0604"/>
-        </linearGradient>
-        <clipPath id="lbl${id}"><rect x="9" y="138" width="62" height="92" rx="3"/></clipPath>
-      </defs>
-      <rect x="30" y="2" width="20" height="10" rx="2" fill="#a3191b"/>
-      <path d="M31,12 L49,12 L49,78 C49,100 72,112 72,140 L72,246 C72,254 66,258 58,258 L22,258 C14,258 8,254 8,246 L8,140 C8,112 31,100 31,78 Z" fill="url(#glass${id})" stroke="#efe2c4" stroke-width="1.5"/>
-      <rect x="31" y="40" width="18" height="22" fill="#a3191b"/>
-      <image href="Img/web/etiqueta-beer.jpg" x="9" y="138" width="62" height="92" preserveAspectRatio="xMidYMid slice" clip-path="url(#lbl${id})"/>
-      <path d="M17,120 C15,160 15,210 17,246" stroke="#fff" stroke-opacity=".18" stroke-width="4" fill="none" stroke-linecap="round"/>
-    </svg>`;
+/* ---------- Productos que vienen en la bolsa (recortes de las fotos) ---------- */
+const PRODUCTOS = {
+  // el buso se muestra de espaldas (sale volando de la bolsa y aparece así en el contenido)
+  buso: { src: "Img/web/buso-espalda-mini.webp", w: 600, h: 844,
+    fotos: ["Img/web/buso-foto.webp", "Img/web/buso-capota.webp", "Img/web/buso-balcon.webp", "Img/web/buso-espalda2.webp",
+      "Img/web/buso-perfil.webp", "Img/web/buso-skate.webp", "Img/web/buso-espalda.webp", "Img/web/buso-frente.webp", "Img/web/buso-plano.webp"],
+    alt: "Buso negro con capota, el símbolo de Krampus en el pecho y “the dark side of christmas” en las mangas y la espalda" },
+  cerveza: { src: "Img/web/cerveza.webp", foto: "Img/web/cerveza-foto.webp", w: 320, h: 1080,
+    alt: "Botella de Krampus Beer, cerveza negra 6.4% vol." },
+  cafe: { src: "Img/web/cafe.webp", foto: "Img/web/cafe-foto.webp", w: 569, h: 1040,
+    alt: "Bolsa de Krampus Coffee, café KAJWI Blend de Risaralda" },
+};
+const productoImg = (p, extra = "") =>
+  `<img src="${p.src}" width="${p.w}" height="${p.h}" alt="${extra === "deco" ? "" : p.alt}" loading="lazy" decoding="async" />`;
+// Ver en grande; con varias fotos (el buso) se puede pasar de una a otra
+const galeria = { fotos: [], i: 0, alt: "" };
+function mostrarFoto(i) {
+  const n = galeria.fotos.length;
+  galeria.i = (i + n) % n;
+  $("#lightboxImg").src = galeria.fotos[galeria.i];
+  $("#lightboxImg").alt = galeria.alt + (n > 1 ? ` (foto ${galeria.i + 1} de ${n})` : "");
+  $("#lbCount").textContent = `${galeria.i + 1} / ${n}`;
+}
+const verEnGrande = (fotos, alt) => {
+  galeria.fotos = [].concat(fotos);
+  galeria.alt = alt;
+  const varias = galeria.fotos.length > 1;
+  ["#lbPrev", "#lbNext", "#lbCount"].forEach((s) => { $(s).hidden = !varias; });
+  mostrarFoto(0);
+  $("#lightbox").showModal();
+};
+$("#lbPrev").addEventListener("click", () => mostrarFoto(galeria.i - 1));
+$("#lbNext").addEventListener("click", () => mostrarFoto(galeria.i + 1));
+$("#lightbox").addEventListener("keydown", (e) => {
+  if (galeria.fotos.length < 2) return;
+  if (e.key === "ArrowLeft") mostrarFoto(galeria.i - 1);
+  if (e.key === "ArrowRight") mostrarFoto(galeria.i + 1);
+});
+{ // deslizar en celular
+  let x0 = null;
+  $("#lightbox").addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  $("#lightbox").addEventListener("touchend", (e) => {
+    if (x0 === null || galeria.fotos.length < 2) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) mostrarFoto(galeria.i + (dx < 0 ? 1 : -1));
+  });
+}
 
 /* ---------- Lo que sale volando al abrir la bolsa ---------- */
 (function buildSpill() {
   // destino de cada pieza en unidades de --w, relativo a la boca de la bolsa
-  const cardTargets = [[-1.0, -1.15, -18], [-0.38, -1.55, -6], [0.36, -1.5, 7], [0.98, -1.1, 17]];
-  const beerTargets = [[-0.7, -0.85, -12], [0.72, -0.9, 13]];
+  const prodTargets = [["buso", 0, -1.45, -3], ["cerveza", -0.78, -0.95, -12], ["cafe", 0.8, -0.88, 10]];
   let html = "";
-  CONFIG.cartas.slice(0, 4).forEach((c, i) => {
-    const [tx, ty, r] = cardTargets[i];
-    html += `<span class="spill-item" style="--tx:${tx};--ty:${ty};--rot:${r}deg;transition-delay:${0.35 + i * 0.08}s"><img src="${c.src}" alt="" loading="lazy"/></span>`;
-  });
-  beerTargets.forEach(([tx, ty, r], i) => {
-    html += `<span class="spill-item beer-mini" style="--tx:${tx};--ty:${ty};--rot:${r}deg;transition-delay:${0.5 + i * 0.1}s">${bottle("s" + i)}</span>`;
+  prodTargets.forEach(([k, tx, ty, r], i) => {
+    html += `<span class="spill-item prod-mini prod-${k}" style="--tx:${tx};--ty:${ty};--rot:${r}deg;transition-delay:${0.5 + i * 0.1}s">${productoImg(PRODUCTOS[k], "deco")}</span>`;
   });
   $("#spill").innerHTML = html;
 })();
 
 /* ---------- Contenido de la bolsa ---------- */
 (function buildReveal() {
-  const cards = $("#cards");
-  const n = CONFIG.cartas.length;
-  CONFIG.cartas.forEach((c, i) => {
-    const k = i - (n - 1) / 2;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "card";
-    b.style.setProperty("--x", `calc(${k} * clamp(44px, 14vw, 150px))`);
-    b.style.setProperty("--r", `${k * 9}deg`);
-    b.style.transitionDelay = `${0.15 + i * 0.12}s`;
-    b.setAttribute("aria-label", `Ver carta: ${c.alt}`);
-    b.innerHTML = `<img src="${c.src}" alt="${c.alt}" loading="lazy" />`;
-    b.addEventListener("click", () => {
-      $("#lightboxImg").src = c.src;
-      $("#lightboxImg").alt = c.alt;
-      $("#lightbox").showModal();
-    });
-    cards.appendChild(b);
+  // el buso, la cerveza y el café: se pueden tocar para ver la foto completa
+  const beers = $("#beers");
+  ["buso", "cerveza", "cafe"].forEach((k, i) => {
+    const p = PRODUCTOS[k];
+    const d = document.createElement("button");
+    d.type = "button";
+    d.className = "beer prod-" + k;
+    d.style.transitionDelay = `${0.6 + i * 0.12}s`;
+    d.setAttribute("aria-label", "Ver foto: " + p.alt);
+    d.innerHTML = productoImg(p);
+    d.addEventListener("click", () => verEnGrande(p.fotos || p.foto, p.alt));
+    beers.appendChild(d);
   });
 
-  const beers = $("#beers");
-  const visibles = Math.min(CONFIG.cervezas, 6);
-  for (let i = 0; i < visibles; i++) {
-    const d = document.createElement("div");
-    d.className = "beer";
-    d.style.transitionDelay = `${0.6 + i * 0.1}s`;
-    d.innerHTML = bottle(i);
-    beers.appendChild(d);
-  }
-
   $("#contents").innerHTML = `
-    <li><span>${CONFIG.cervezas} cervezas <strong>Krampus Beer</strong>
+    <li><span>Buso <strong>Krampus</strong>
+      <small>Negro, con capota. El símbolo de Krampus en el pecho y “the dark side of christmas” en las mangas y la espalda.
+        Tallas S, M, L y XL: la eliges al pagar.</small></span></li>
+    <li><span>${CONFIG.cervezas === 1 ? "Una cerveza" : CONFIG.cervezas + " cervezas"} <strong>Krampus Beer</strong>
       <small>Cerveza negra · 6.4% vol. · Good beer. Bad decisions.</small></span></li>
-    <li><span>${n} cartas ilustradas del ritual
-      <small>La leyenda, la carta de Krampus, el trineo y The Krampus Ritual.</small></span></li>
+    <li><span>Café <strong>Krampus Coffee</strong> · KAJWI Blend
+      <small>Risaralda (Colombia) · Castillo-Caturra · 86 puntos SCA · proceso lavado · tostión media.
+        Notas de panela, chocolate, caramelo, frutos rojos y naranja.</small></span></li>
     <li><span>La <strong>Krampus Bag</strong>
-      <small>Tote negra con cadenas, imperdibles, medallón y el símbolo de Krampus. Para cargar el ritual.</small></span></li>`;
+      <small>Tote negra con cadena, cascabel, imperdibles y el símbolo de Krampus. Para cargar el ritual.</small></span></li>`;
+
+  // fotos de la bolsa: miniaturas que abren la galería completa
+  const BOLSA = [
+    ["bolsa-ritual", "Krampus mete la cerveza en la bolsa, junto al café y el buso"],
+    ["bolsa-mano", "La Krampus Bag colgando de la mano de Krampus"],
+    ["bolsa-banca", "La Krampus Bag llena, sobre una banca de madera junto a la ventana"],
+  ];
+  const fotosBolsa = BOLSA.map(([f]) => `Img/web/${f}.webp`);
+  BOLSA.forEach(([f, alt], i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bag-shot";
+    b.setAttribute("aria-label", "Ver foto: " + alt);
+    b.innerHTML = `<img src="Img/web/${f}-mini.webp" width="420" height="525" alt="" loading="lazy" decoding="async" />`;
+    b.addEventListener("click", () => { verEnGrande(fotosBolsa, "Krampus Bag"); mostrarFoto(i); });
+    $("#bagShots").appendChild(b);
+  });
 
   $("#price").textContent = precioTexto;
   $("#buyPrice").textContent = precioTexto;
-  $("#keyType").textContent = CONFIG.tipoLlave;
-  $("#keyValue").textContent = CONFIG.llave;
-  $("#keyOwner").textContent = CONFIG.titular;
+  $("#shopMail").textContent = CONFIG.correo;
 })();
 
 /* ---------- Abrir / cerrar la bolsa ---------- */
@@ -425,40 +460,74 @@ document.querySelectorAll("dialog").forEach((dlg) => {
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 });
 
-/* ---------- Compra ---------- */
+/* ---------- Compra: QR + formulario con el comprobante ---------- */
+const payForm = $("#payForm");
 const consent = $("#consent");
-const waBtn = $("#waBtn");
+const sendBtn = $("#sendBtn");
+const payMsg = $("#payMsg");
+const MAX_MB = 8;
 
 $("#buyBtn").addEventListener("click", () => {
+  if (!$("#payDone").hidden) { payForm.hidden = false; $("#payDone").hidden = true; payForm.reset(); }
   consent.checked = false;
-  waBtn.disabled = true;
+  sendBtn.disabled = true;
+  payMsg.textContent = "";
   $("#buy").showModal();
 });
 
-consent.addEventListener("change", () => { waBtn.disabled = !consent.checked; });
+consent.addEventListener("change", () => { sendBtn.disabled = !consent.checked; });
 
-$("#copyBtn").addEventListener("click", async (e) => {
-  const btn = e.currentTarget;
+// nombre del archivo elegido en el selector propio
+const fileInput = payForm.elements.comprobante;
+const mostrarArchivo = () => {
+  const f = fileInput.files && fileInput.files[0];
+  $("#fileName").textContent = f ? f.name : "Ningún archivo";
+  fileInput.closest(".file-field").classList.toggle("has-file", !!f);
+};
+fileInput.addEventListener("change", mostrarArchivo);
+payForm.addEventListener("reset", () => setTimeout(mostrarArchivo));
+
+function validar(fd) {
+  if (!fd.get("talla")) return "Elige la talla del buso.";
+  if (String(fd.get("nombre")).trim().length < 3) return "Escribe tu nombre completo.";
+  if (String(fd.get("telefono")).replace(/\D/g, "").length < 7) return "Escribe un número de celular válido.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(fd.get("correo")).trim())) return "Escribe un correo válido.";
+  const f = fd.get("comprobante");
+  if (!f || !f.size) return "Adjunta el comprobante de pago.";
+  if (f.size > MAX_MB * 1024 * 1024) return `El comprobante pesa más de ${MAX_MB} MB.`;
+  if (!consent.checked) return "Debes aceptar la política de privacidad.";
+  return "";
+}
+
+payForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const fd = new FormData(payForm);
+  const err = validar(fd);
+  payMsg.className = "form-msg";
+  if (err) { payMsg.textContent = err; payMsg.classList.add("bad"); return; }
+  fd.append("producto", CONFIG.producto);
+  fd.append("total", precioTexto);
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Enviando…";
+  payMsg.textContent = "";
   try {
-    await navigator.clipboard.writeText(CONFIG.llave);
-  } catch {
-    const r = document.createRange();
-    r.selectNodeContents($("#keyValue"));
-    const sel = getSelection();
-    sel.removeAllRanges();
-    sel.addRange(r);
-    document.execCommand("copy");
+    const r = await fetch(CONFIG.envio, { method: "POST", body: fd });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || "sin-servidor");
+    payForm.hidden = true;
+    $("#payDone").hidden = false;
+  } catch (ex) {
+    payMsg.classList.add("bad");
+    payMsg.innerHTML = "";
+    payMsg.append(ex.message && ex.message !== "sin-servidor" ? ex.message + " " : "No pudimos enviar el comprobante. ");
+    const a = document.createElement("a");
+    a.href = "mailto:" + CONFIG.correo + "?subject=" + encodeURIComponent("Comprobante de pago · " + CONFIG.producto);
+    a.textContent = "Envíalo a " + CONFIG.correo;
+    payMsg.append(a, " con tu nombre, celular y talla.");
+  } finally {
+    sendBtn.disabled = !consent.checked;
+    sendBtn.textContent = "Enviar comprobante";
   }
-  btn.textContent = "¡Copiada!";
-  btn.classList.add("ok");
-  setTimeout(() => { btn.textContent = "Copiar"; btn.classList.remove("ok"); }, 2000);
 });
 
-waBtn.addEventListener("click", () => {
-  if (!consent.checked) return;
-  const msg =
-    `Hola Krampus 👹 Ya hice el pago de la ${CONFIG.producto} por ${precioTexto} a la ${CONFIG.tipoLlave} ${CONFIG.llave}.\n` +
-    `Te adjunto el comprobante.\n\n` +
-    `Nombre:\nDirección de envío:\nCiudad:`;
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-});
+

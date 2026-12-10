@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Krampus · Has sido elegido</title>
-  <meta name="description" content="La Krampus Bag: tote negra con cadenas, cartas ilustradas y cerveza negra Krampus Beer. El lado oscuro de la Navidad." />
+  <meta name="description" content="La Krampus Bag: tote negra con cadena y cascabel, un buso “the dark side of christmas”, una cerveza negra Krampus Beer y café Krampus Coffee. El lado oscuro de la Navidad." />
   <meta name="theme-color" content="#0b0908" />
   <meta property="og:title" content="Krampus · Has sido elegido" />
   <meta property="og:description" content="Krampus vino por ti. Abre la bolsa… si te atreves." />
@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English+SC&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="preload" href="Img/mano-krampus.png" as="image" />
-  <link rel="preload" href="Img/bag.png" as="image" />
+  <link rel="preload" href="Img/bag.webp" as="image" />
 </head>
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -31,6 +31,16 @@
     <span class="brand-mark">Krampus</span>
     <span class="brand-sub">Good beer. Bad decisions.</span>
   </header>
+
+  <!-- Instagram de la tienda -->
+  <a class="ig-link" href="https://www.instagram.com/thekrampusbag/" target="_blank" rel="noopener" aria-label="Instagram de The Krampus Bag (se abre en otra pestaña)">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4.2" />
+      <circle class="dot" cx="17.4" cy="6.6" r="1.2" />
+    </svg>
+    <span>@thekrampusbag</span>
+  </a>
 
   <!-- Sonido (sintetizado en js/sonido.js): activar / silenciar -->
   <button class="sound-toggle" id="soundBtn" type="button" aria-pressed="false" aria-label="Activar sonido">
@@ -66,7 +76,7 @@
       <!-- Agarre: las correas pasan por delante de los tres dedos de abajo y se enganchan bajo el índice.
            Copia del asa encima de la mano (se mueve igual que la bolsa) y copia del índice encima del asa. -->
       <div class="floater front-layer" id="frontLayer" aria-hidden="true">
-        <span class="bag-swing"><img class="bag-front" src="Img/bag.png" width="662" height="1089" alt="" /></span>
+        <span class="bag-swing"><img class="bag-front" src="Img/bag.webp" width="872" height="1380" alt="" /></span>
       </div>
       <div class="hand hand-index" id="handIndex" aria-hidden="true">
         <img class="hand-img" src="Img/mano-krampus.png" width="2172" height="724" alt="" decoding="async" />
@@ -77,8 +87,8 @@
         <button class="bag-scene" id="bagBtn" type="button" aria-label="Abrir la Krampus Bag" disabled>
           <span class="spill" id="spill" aria-hidden="true"></span>
           <span class="bag-swing">
-            <img class="bag-img" src="Img/bag.png" width="662" height="1089"
-              alt="Krampus Bag: bolsa negra con cadenas, imperdibles, medallón y el símbolo de Krampus" />
+            <img class="bag-img" src="Img/bag.webp" width="872" height="1380"
+              alt="Krampus Bag: tote negra con cadena, cascabel, imperdibles y el símbolo de Krampus" />
             <span class="bag-tone" aria-hidden="true"></span>
             <span class="hand-shade" aria-hidden="true"></span>
             <span class="bag-mouth" aria-hidden="true"></span>
@@ -97,64 +107,93 @@
       <p class="kicker">Lo que Krampus dejó para ti</p>
       <h2 id="revealTitle" class="reveal-title">El Ritual</h2>
 
-      <div class="cards" id="cards"></div>
-      <p class="cards-note">Toca una carta para verla de cerca</p>
-
       <div class="beers" id="beers"></div>
+      <p class="cards-note">Toca cada uno para verlo de cerca</p>
 
       <ul class="contents" id="contents"></ul>
 
+      <p class="shots-title">Así llega la bolsa</p>
+      <div class="bag-shots" id="bagShots"></div>
+
       <div class="buy-row">
-        <p class="price" id="price"></p>
+        <div class="price-box">
+          <p class="price" id="price"></p>
+          <small class="price-note">Precio pre-venta</small>
+        </div>
         <button class="btn-buy" id="buyBtn" type="button">Comprar</button>
       </div>
     </div>
   </section>
 
-  <!-- Ver carta en grande -->
-  <dialog class="lightbox" id="lightbox" aria-label="Carta ampliada">
+  <!-- Ver foto en grande -->
+  <dialog class="lightbox" id="lightbox" aria-label="Imagen ampliada">
     <button class="close-x" type="button" data-close aria-label="Cerrar">×</button>
     <img id="lightboxImg" alt="" />
+    <button class="lb-nav lb-prev" id="lbPrev" type="button" aria-label="Foto anterior" hidden>‹</button>
+    <button class="lb-nav lb-next" id="lbNext" type="button" aria-label="Foto siguiente" hidden>›</button>
+    <p class="lb-count" id="lbCount" hidden></p>
   </dialog>
 
   <!-- Pago -->
   <dialog class="buy" id="buy" aria-labelledby="buyTitle">
     <button class="close-x" type="button" data-close aria-label="Cerrar">×</button>
     <p class="kicker">Sella el pacto</p>
-    <h2 id="buyTitle" class="buy-title">Paga y envía tu comprobante</h2>
-    <p class="buy-total">Total: <strong id="buyPrice"></strong></p>
+    <h2 id="buyTitle" class="buy-title">Paga y sube tu comprobante</h2>
+    <p class="buy-total">Total: <strong id="buyPrice"></strong> <small class="price-note">Precio pre-venta</small></p>
 
     <ol class="steps">
       <li>
-        <span class="step-label">Envía el pago a esta llave</span>
-        <div class="key-box">
-          <div>
-            <span class="key-type" id="keyType"></span>
-            <span class="key-value" id="keyValue"></span>
-            <span class="key-owner" id="keyOwner"></span>
-          </div>
-          <button class="btn-copy" id="copyBtn" type="button">Copiar</button>
+        <span class="step-label">Paga con el código QR</span>
+        Escanéalo desde la app de tu banco o billetera.
+        <div class="qr-pay">
+          <img class="qr-img" src="Img/web/qr-breb.webp" width="700" height="700" alt="Código QR Bre-B para pagar a The Krampus Bag" loading="lazy" />
         </div>
       </li>
-      <li><span class="step-label">Guarda el comprobante</span> Captura de pantalla o PDF de la transferencia.</li>
-      <li><span class="step-label">Envíalo por WhatsApp</span> Ahí confirmamos tu pago y coordinamos el envío de tu Krampus Bag.</li>
+      <li>
+        <span class="step-label">Sube tu comprobante</span>
+        Llena tus datos y adjunta la captura o el PDF de la transferencia. Revisamos el pago y te contactamos para coordinar el envío.
+      </li>
     </ol>
 
-    <p class="data-note">
-      Al escribirnos por WhatsApp nos compartes tu nombre, teléfono, dirección de envío y el comprobante de pago.
-      Los usamos solo para confirmar tu compra y entregarte tu pedido.
-      <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.
-    </p>
+    <form class="pay-form" id="payForm" novalidate>
+      <fieldset class="sizes">
+        <legend>Talla del buso</legend>
+        <label><input type="radio" name="talla" value="S" required /><span>S</span></label>
+        <label><input type="radio" name="talla" value="M" /><span>M</span></label>
+        <label><input type="radio" name="talla" value="L" /><span>L</span></label>
+        <label><input type="radio" name="talla" value="XL" /><span>XL</span></label>
+      </fieldset>
+      <label class="field"><span>Nombre completo</span>
+        <input type="text" name="nombre" autocomplete="name" maxlength="100" required /></label>
+      <label class="field"><span>Número de celular</span>
+        <input type="tel" name="telefono" autocomplete="tel" inputmode="tel" maxlength="20" required /></label>
+      <label class="field"><span>Correo electrónico</span>
+        <input type="email" name="correo" autocomplete="email" maxlength="150" required /></label>
+      <label class="field file-field"><span>Comprobante de pago</span>
+        <input class="file-input" type="file" name="comprobante" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" required />
+        <span class="file-box" aria-hidden="true"><span class="file-btn">Elegir archivo</span><span class="file-name" id="fileName">Ningún archivo</span></span>
+        <small>Imagen o PDF, máximo 8 MB.</small></label>
+      <!-- campo trampa para robots: las personas no lo ven -->
+      <label class="hp" aria-hidden="true">No llenar <input type="text" name="sitio" tabindex="-1" autocomplete="off" /></label>
 
-    <label class="consent">
-      <input type="checkbox" id="consent" />
-      <span>Confirmo que soy mayor de 18 años y autorizo el tratamiento de mis datos según la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
-    </label>
+      <p class="data-note">
+        Pedimos tu nombre, celular, correo, talla y el comprobante solo para verificar tu pago, contactarte y coordinar la entrega.
+        Se envían por correo a <span class="mail" id="shopMail"></span>.
+        <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.
+      </p>
+      <label class="consent">
+        <input type="checkbox" id="consent" name="acepta" value="1" required />
+        <span>Confirmo que soy mayor de 18 años y autorizo el tratamiento de mis datos según la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
+      </label>
 
-    <button class="btn-wa" id="waBtn" type="button" disabled>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg>
-      Enviar comprobante por WhatsApp
-    </button>
+      <p class="form-msg" id="payMsg" role="status" aria-live="polite"></p>
+      <button class="btn-buy btn-send" id="sendBtn" type="submit" disabled>Enviar comprobante</button>
+    </form>
+
+    <div class="pay-done" id="payDone" hidden>
+      <p class="kicker">El pacto está sellado</p>
+      <p>Recibimos tu comprobante. Revisaremos el pago y te escribiremos a tu correo o celular para coordinar el envío de tu Krampus Bag.</p>
+    </div>
   </dialog>
 
   <!-- Código secreto: paso 1 código, paso 2 correo -->
